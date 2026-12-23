@@ -1,7 +1,9 @@
 'use client'
 
-import { ArrowRight, BusFront, FlaskConical, MapPin, Search, SearchX, X } from 'lucide-react'
+import { ArrowRight, BusFront, Database, FlaskConical, Loader2, MapPin, Search, SearchX, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import useSWR from 'swr'
+import { searchGtfsDirectory } from '@/app/actions/gtfs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -10,9 +12,10 @@ import {
   routeHeadway,
   searchRouteRecords,
 } from '@/lib/passenger/data'
+import { DATASET_INFO } from '@/lib/busmind/data'
 import { cn } from '@/lib/utils'
 
-const SUGGESTIONS = ['294-E', 'Yelahanka', 'Peenya', 'Jakkur', 'Yeshwanthpur']
+const SUGGESTIONS = ['401-AK', 'Yelahanka', 'Peenya', 'Jakkur', 'Yeshwanthpur']
 
 export function FindBusesView({
   initialQuery,
@@ -36,6 +39,21 @@ export function FindBusesView({
   }, [corridorId, query])
 
   const trimmed = query.trim()
+  const directoryQuery = trimmed.length >= 2 ? trimmed : ''
+
+  const {
+    data: directory,
+    error: directoryError,
+    isLoading: directoryLoading,
+  } = useSWR(
+    directoryQuery ? ['gtfs-directory', directoryQuery] : null,
+    async () => {
+      const response = await searchGtfsDirectory(directoryQuery)
+      if (!response.ok) throw new Error(response.error)
+      return response.result
+    },
+    { keepPreviousData: true },
+  )
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -67,7 +85,7 @@ export function FindBusesView({
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Bus number, route or destination (e.g. 294-E, Yelahanka, Jakkur)"
+              placeholder="Bus number, route or destination (e.g. 401-AK, Yelahanka, Jakkur)"
               aria-label="Search by bus number, route or destination"
               className="h-12 border-0 bg-transparent px-0 text-[15px] shadow-none focus-visible:ring-0"
             />
@@ -249,7 +267,7 @@ export function FindBusesView({
             {trimmed ? `No buses match “${trimmed}”` : 'No buses to show'}
           </h2>
           <p className="mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
-            Try a bus number like 294-E, a stop name like Yelahanka, or a destination such as Jakkur or Yeshwanthpur.
+            Try a bus number like 401-AK, a stop name like Yelahanka, or a destination such as Jakkur or Yeshwanthpur.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {SUGGESTIONS.map((item) => (
@@ -265,6 +283,81 @@ export function FindBusesView({
           </div>
         </div>
       )}
+
+      {directoryQuery ? (
+        <section className="glass rounded-[24px] p-5" aria-label="BMTC directory results">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-primary">
+                BMTC GTFS dataset · Supabase
+              </p>
+              <h2 className="mt-1 text-base font-semibold text-foreground text-balance">
+                Wider BMTC directory for “{directoryQuery}”
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground text-pretty">
+                Real routes and stops from the BMTC GTFS feed stored in Supabase. These are network directory matches,
+                not live arrivals.
+              </p>
+            </div>
+            <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-primary/15 bg-white/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+              <Database className="size-3" aria-hidden />
+              {DATASET_INFO.totalStops.toLocaleString('en-IN')} stops · {DATASET_INFO.totalRoutes.toLocaleString('en-IN')} routes
+            </span>
+          </div>
+
+          {directoryLoading && !directory ? (
+            <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              Searching the BMTC directory…
+            </p>
+          ) : directoryError ? (
+            <p className="mt-4 text-xs text-muted-foreground">The BMTC directory could not be searched right now.</p>
+          ) : directory && directory.routes.length + directory.stops.length > 0 ? (
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {directory.routes.length > 0 ? (
+                <div>
+                  <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Routes</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {directory.routes.map((route) => (
+                      <li key={route.id} className="glass-inset flex items-start gap-2.5 rounded-xl px-3 py-2.5">
+                        <span className="mt-0.5 inline-flex h-6 min-w-8 shrink-0 items-center justify-center rounded-md bg-primary px-1.5 font-mono text-xs font-semibold text-primary-foreground">
+                          {route.code}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs leading-snug font-semibold text-foreground">{route.title}</span>
+                          <span className="mt-0.5 block text-[11px] text-muted-foreground">{route.subtitle}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {directory.stops.length > 0 ? (
+                <div>
+                  <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Stops</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {directory.stops.map((stop) => (
+                      <li key={stop.id} className="glass-inset flex items-start gap-2.5 rounded-xl px-3 py-2.5">
+                        <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+                        <span className="min-w-0">
+                          <span className="block text-xs leading-snug font-semibold text-foreground">{stop.title}</span>
+                          <span className="mt-0.5 block font-mono text-[10.5px] text-muted-foreground">
+                            Stop {stop.code || '—'} · {stop.lat.toFixed(4)}, {stop.lng.toFixed(4)}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-muted-foreground">
+              No extra routes or stops in the BMTC directory match “{directoryQuery}”.
+            </p>
+          )}
+        </section>
+      ) : null}
     </div>
   )
 }

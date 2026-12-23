@@ -360,7 +360,7 @@ export function ReportIssueView({
               id="report-description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="For example: 294-E did not stop at Yelahanka around 15:05 — the bus was full and about 40 people were left waiting."
+              placeholder="For example: 401-AK did not stop at Yelahanka around 15:05 — the bus was full and about 40 people were left waiting."
               maxLength={MAX_DESCRIPTION}
               rows={5}
               className="glass-input min-h-[120px] resize-y rounded-xl px-3.5 py-3 text-sm"

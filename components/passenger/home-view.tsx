@@ -29,7 +29,7 @@ import { cn } from '@/lib/utils'
 import { PassengerMap } from './passenger-map'
 import type { PassengerView } from './passenger-shell'
 
-const QUICK_SEARCHES = ['294-E', 'Yelahanka', 'Jakkur']
+const QUICK_SEARCHES = ['401-AK', 'Yelahanka', 'Jakkur']
 
 export function HomeView({
   displayName,
@@ -93,7 +93,7 @@ export function HomeView({
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Try “294-E”, “Yelahanka” or “Jakkur”"
+                placeholder="Try “401-AK”, “Yelahanka” or “Jakkur”"
                 aria-label="Search bus number, route or destination"
                 className="h-12 border-0 bg-transparent px-0 text-[15px] shadow-none focus-visible:ring-0"
               />
@@ -329,7 +329,7 @@ export function HomeView({
           )}
 
           <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-            Alerts are generated from the BusMind demo dataset for this hackathon build — not a live transit feed.
+            Alerts are simulated over the BMTC GTFS demo dataset for this hackathon build — not a live transit feed.
           </p>
         </section>
       </div>

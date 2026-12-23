@@ -8,6 +8,7 @@ import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Settings } from '@/lib/busmind/types'
 import { EmailOutboxPanel } from './email-outbox-panel'
+import { GtfsDatasetPanel } from './gtfs-dataset-panel'
 import { PageHeader, Panel, SimulatedBadge } from './shared'
 
 function ToggleRow({
@@ -156,7 +157,7 @@ export function SettingsView() {
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
             <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Data source</dt>
-              <dd className="mt-1 text-xs font-medium text-foreground">Simulated demo dataset</dd>
+              <dd className="mt-1 text-xs font-medium text-foreground">BMTC GTFS + simulated operations</dd>
               <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">seed 2026.12 · fixed values</dd>
             </div>
             <div className="glass-inset px-3.5 py-3">
@@ -183,9 +184,9 @@ export function SettingsView() {
           </dl>
 
           <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
-            BusMind does not connect to BMTC, Karnataka State Transport or any live transit feed. Every incident,
-            passenger estimate, rider report and recommended action comes from the sample dataset above and the
-            deterministic scenario rules in the Simulation Lab. Changing the corridor selector in the top bar changes
+            BusMind is not connected to any live BMTC or Karnataka State Transport feed. Stop names, coordinates and route
+            codes come from the BMTC GTFS demo dataset stored in Supabase; every incident, passenger estimate, bus
+            position, rider report and recommended action is simulated by the deterministic rules in the Simulation Lab. Changing the corridor selector in the top bar changes
             which corridor the simulation runs against.
           </p>
 
@@ -199,6 +200,8 @@ export function SettingsView() {
             </span>
           </div>
         </Panel>
+
+        <GtfsDatasetPanel />
 
         <EmailOutboxPanel />
       </div>

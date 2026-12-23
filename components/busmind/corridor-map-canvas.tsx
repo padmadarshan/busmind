@@ -203,7 +203,7 @@ export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
           <li className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full border border-primary/70 bg-[var(--map-pill-bg)] px-1.5 font-mono text-[9px] text-foreground" aria-hidden>
               <span className="size-1.5 rounded-full bg-primary" />
-              295-D
+              401-BJ
             </span>
             Bus on route
           </li>

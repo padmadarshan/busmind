@@ -173,7 +173,7 @@ export default async function LandingPage() {
             </dl>
             <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
               <FlaskConical className="size-3.5 shrink-0" aria-hidden />
-              Demonstration dataset with simulated transit data · {routes} routes modelled · no live BMTC feed
+              BMTC GTFS stops & routes · {routes} demo routes with simulated operations · no live BMTC feed
             </p>
           </div>
 
@@ -198,7 +198,7 @@ export default async function LandingPage() {
                   </span>
                   <span className="leading-tight">
                     <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                      Next 294-E
+                      Next 401-AK
                     </span>
                     <span className="block font-semibold text-foreground">4 min · Yelahanka</span>
                   </span>
@@ -402,8 +402,8 @@ export default async function LandingPage() {
         <footer className="flex flex-col items-start justify-between gap-3 border-t border-primary/10 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <BrandLogo tagline="Bengaluru transit" markClassName="size-8" wordClassName="text-sm" taglineClassName="text-[8.5px]" />
           <p className="max-w-md leading-relaxed">
-            BusMind demonstration build · simulated transit data · no live BMTC integration. Passenger reports are
-            stored so both portals stay in sync.
+            BusMind demonstration build · BMTC GTFS stop and route data, simulated operations · no live BMTC integration.
+            Passenger reports are stored so both portals stay in sync.
           </p>
         </footer>
       </div>
