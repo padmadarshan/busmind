@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Loader2, MailCheck, UserRound } from 'lucide-react'
+import { ArrowRight, Loader2, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { registerPassenger } from '@/app/passenger-login/actions'
 import { authErrorMessage } from '@/lib/auth/errors'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
@@ -21,12 +22,10 @@ export function PassengerLoginForm() {
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
-  const [confirmationSentTo, setConfirmationSentTo] = useState('')
 
   function switchMode(next: Mode) {
     setMode(next)
     setError('')
-    setConfirmationSentTo('')
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -63,63 +62,24 @@ export function PassengerLoginForm() {
         return
       }
 
-      const redirectTo =
-        process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback?next=/passenger`
-
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      const result = await registerPassenger({
+        displayName: displayName.trim(),
         email: trimmedEmail,
         password,
-        options: {
-          emailRedirectTo: redirectTo,
-          data: { display_name: displayName.trim().slice(0, 60) },
-        },
       })
 
-      if (signUpError) {
-        setError(authErrorMessage(signUpError, 'We could not create your account right now. Please try again.'))
+      if (!result.ok) {
+        setError(result.error)
         setPending(false)
         return
       }
 
-      if (data.session) {
-        router.replace('/passenger')
-        router.refresh()
-        return
-      }
-
-      setPending(false)
-      setConfirmationSentTo(trimmedEmail)
+      router.replace('/passenger')
+      router.refresh()
     } catch {
       setError('Something went wrong while contacting the sign-in service. Please try again.')
       setPending(false)
     }
-  }
-
-  if (confirmationSentTo) {
-    return (
-      <div className="flex flex-col items-center text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/20">
-          <MailCheck className="size-6" aria-hidden />
-        </span>
-        <h2 className="mt-4 text-xl font-semibold tracking-tight text-foreground">Check your inbox</h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-          We sent a confirmation link to <span className="font-medium text-foreground">{confirmationSentTo}</span>.
-          Open it to activate your passenger account, then sign in to track your reports.
-        </p>
-        <div className="mt-6 flex w-full flex-col gap-2">
-          <Button variant="outline" className="h-11 rounded-xl" onClick={() => switchMode('signin')}>
-            Back to sign in
-          </Button>
-          <Link
-            href="/passenger"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground emerald-glow transition-all hover:-translate-y-0.5 hover:bg-primary/90"
-          >
-            Continue browsing as guest
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   return (
