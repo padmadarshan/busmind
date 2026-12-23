@@ -1,20 +1,24 @@
 'use client'
 
 import {
+  ArrowRight,
   ArrowUpRight,
   BusFront,
   CalendarX,
   CheckCircle2,
   FlaskConical,
+  Minus,
   Play,
+  Plus,
   RotateCcw,
+  TrendingDown,
   Users,
   Wrench,
 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { computeMetrics } from '@/lib/busmind/analytics'
+import { computeMetrics, stopCrowd } from '@/lib/busmind/analytics'
 import { SCENARIOS, getCorridor } from '@/lib/busmind/data'
 import { createInitialState, useBusMind } from '@/lib/busmind/store'
 import type { Recommendation, ScenarioId } from '@/lib/busmind/types'
@@ -27,6 +31,7 @@ const SCENARIO_STYLE: Record<ScenarioId, { icon: typeof Wrench; tile: string }> 
   'missed-service': { icon: CalendarX, tile: 'border-warning/25 bg-warning/10 text-warning' },
   'demand-surge': { icon: Users, tile: 'border-success/25 bg-success/10 text-success' },
   'bus-unavailable': { icon: BusFront, tile: 'border-primary/25 bg-primary/10 text-primary' },
+  'extra-buses': { icon: BusFront, tile: 'border-primary/25 bg-primary/10 text-primary' },
 }
 
 function deltaLabel(current: number, baseline: number, digits = 0) {
@@ -42,6 +47,14 @@ export function SimulationView() {
   const metrics = computeMetrics(state)
   const baseline = useMemo(() => computeMetrics(createInitialState(), state.corridorId), [state.corridorId])
   const runs = state.simulations.filter((run) => run.corridorId === corridor.id)
+  const [allocBuses, setAllocBuses] = useState(1)
+  const existingAllocation = state.allocation[corridor.id] ?? 0
+  const currentCrowd = Math.round(
+    corridor.stops.reduce((total, stop) => total + stopCrowd(state, stop), 0) / corridor.stops.length,
+  )
+  const projectedWait = Math.round(Math.max(corridor.baseWaitMin * 0.6, metrics.avgWait - allocBuses * 0.85) * 10) / 10
+  const projectedCrowd = Math.max(5, currentCrowd - allocBuses * 3)
+  const waitSaved = Math.round((metrics.avgWait - projectedWait) * 10) / 10
 
   const tiles = [
     {
@@ -85,6 +98,14 @@ export function SimulationView() {
     })
   }
 
+  function runAllocation() {
+    const count = allocBuses
+    dispatch({ type: 'RUN_ALLOCATION', buses: count })
+    toast.success('Allocation scenario added', {
+      description: `${count} simulated ${count === 1 ? 'bus' : 'buses'} added to ${corridor.code}. Current and simulated figures are compared above.`,
+    })
+  }
+
   function resetDemo() {
     dispatch({ type: 'RESET_DEMO' })
     toast('Demo data reset', {
@@ -111,13 +132,108 @@ export function SimulationView() {
 
       <section aria-label="Live corridor state" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-border bg-card p-4">
+          <div key={tile.label} className="rounded-xl glass p-4">
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{tile.label}</p>
             <p className="mt-2.5 font-mono text-2xl leading-none font-semibold tabular text-foreground">{tile.value}</p>
             <p className={cn('mt-2 text-[11px]', tile.tone)}>{tile.delta}</p>
           </div>
         ))}
       </section>
+
+      <Panel
+        title="Extra bus allocation planner"
+        description={`Test adding buses on ${corridor.code} · compare current and simulated operations`}
+        bodyClassName="grid gap-4 p-4 sm:p-5 lg:grid-cols-12 lg:items-center"
+      >
+        <div className="lg:col-span-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Additional buses to test
+          </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-9 rounded-xl"
+              onClick={() => setAllocBuses((value) => Math.max(1, value - 1))}
+              disabled={allocBuses <= 1}
+              aria-label="Test one fewer bus"
+            >
+              <Minus aria-hidden />
+            </Button>
+            <span className="min-w-10 text-center font-mono text-3xl leading-none font-semibold tabular text-foreground">
+              {allocBuses}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-9 rounded-xl"
+              onClick={() => setAllocBuses((value) => Math.min(4, value + 1))}
+              disabled={allocBuses >= 4}
+              aria-label="Test one more bus"
+            >
+              <Plus aria-hidden />
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {allocBuses === 1 ? 'extra bus' : 'extra buses'} on {corridor.code}
+            </span>
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+            {existingAllocation > 0
+              ? `${existingAllocation} extra bus${existingAllocation === 1 ? '' : 'es'} already simulated on ${corridor.code}. `
+              : ''}
+            Each simulated bus reduces modelled waiting time by about 0.85 min and the crowd index by roughly 3 points.
+          </p>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="glass-inset rounded-2xl p-4">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Average waiting time
+              </p>
+              <p className="mt-2 flex flex-wrap items-baseline gap-2">
+                <span className="font-mono text-base text-muted-foreground line-through decoration-muted-foreground/40">
+                  {metrics.avgWait.toFixed(1)}
+                </span>
+                <ArrowRight className="size-3.5 text-primary" aria-hidden />
+                <span className="font-mono text-2xl font-semibold tabular text-foreground">
+                  {projectedWait.toFixed(1)}
+                  <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">min</span>
+                </span>
+              </p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
+                <TrendingDown className="size-3.5" aria-hidden />
+                {waitSaved > 0 ? `−${waitSaved.toFixed(1)} min simulated` : 'No change simulated'}
+              </p>
+            </div>
+            <div className="glass-inset rounded-2xl p-4">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Corridor crowd index
+              </p>
+              <p className="mt-2 flex flex-wrap items-baseline gap-2">
+                <span className="font-mono text-base text-muted-foreground line-through decoration-muted-foreground/40">
+                  {currentCrowd}%
+                </span>
+                <ArrowRight className="size-3.5 text-primary" aria-hidden />
+                <span className="font-mono text-2xl font-semibold tabular text-foreground">{projectedCrowd}%</span>
+              </p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-success">
+                <TrendingDown className="size-3.5" aria-hidden />
+                −{Math.max(0, currentCrowd - projectedCrowd)} points simulated
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button size="sm" onClick={runAllocation}>
+              <Play aria-hidden />
+              Run allocation simulation
+            </Button>
+            <span className="text-[11px] leading-relaxed text-muted-foreground">
+              Clearly labelled simulated result. The run is added to the log below and updates live metrics.
+            </span>
+          </div>
+        </div>
+      </Panel>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Panel
@@ -132,7 +248,7 @@ export function SimulationView() {
             return (
               <article
                 key={scenario.id}
-                className="flex flex-col rounded-xl border border-border bg-background/40 p-4 transition-colors hover:border-primary/35"
+                className="flex flex-col rounded-xl border border-border glass-inset p-4 transition-colors hover:border-primary/35"
               >
                 <div className="flex items-start gap-3">
                   <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg border', style.tile)}>
@@ -188,7 +304,7 @@ export function SimulationView() {
                   .filter((item): item is Recommendation => Boolean(item))
                 const incidentOpen = Boolean(incident && incident.status !== 'resolved')
                 return (
-                  <li key={run.id} className="rounded-xl border border-border bg-background/40 p-4">
+                  <li key={run.id} className="rounded-xl border border-border glass-inset p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2.5">
                         <span className={cn('mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border', style.tile)}>
@@ -201,14 +317,20 @@ export function SimulationView() {
                           </p>
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => dispatch({ type: 'OPEN_INCIDENT', id: run.disruptionId })}
-                      >
-                        View incident
-                        <ArrowUpRight aria-hidden />
-                      </Button>
+                      {run.disruptionId ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => dispatch({ type: 'OPEN_INCIDENT', id: run.disruptionId })}
+                        >
+                          View incident
+                          <ArrowUpRight aria-hidden />
+                        </Button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
+                          Simulated allocation
+                        </span>
+                      )}
                     </div>
 
                     <ul className="mt-3 flex flex-col gap-1.5">

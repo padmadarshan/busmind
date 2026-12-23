@@ -107,7 +107,7 @@ export function Panel({
   bodyClassName?: string
 }) {
   return (
-    <section className={cn('flex flex-col rounded-xl border border-border bg-card', className)}>
+    <section className={cn('flex flex-col rounded-xl glass', className)}>
       <div className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
           <h2 className="text-sm font-medium tracking-tight text-foreground">{title}</h2>

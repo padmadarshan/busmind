@@ -1,12 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { Toaster } from 'sonner'
+import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 
-const geistSans = Geist({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-geist-sans',
+  variable: '--font-plus-jakarta',
 })
 
 const geistMono = Geist_Mono({
@@ -15,9 +14,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'BusMind – Recovery Radar | Transit Disruption Operations',
+  title: 'BusMind — Smarter bus travel for Bengaluru',
   description:
-    'BusMind Recovery Radar is a simulated transit operations dashboard for detecting bus disruptions, estimating passenger impact, and dispatching recovery plans along the REVA University – Yelahanka – Jalahalli Cross corridor.',
+    'BusMind connects passengers and transport operators: live-style arrivals, crowd levels, passenger reports, disruption detection and recovery tools across Bengaluru corridors. Simulated demo data.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -30,8 +29,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0b1120',
+  colorScheme: 'light',
+  themeColor: '#f6f5ef',
   width: 'device-width',
   initialScale: 1,
 }
@@ -42,20 +41,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`dark bg-background ${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${geistMono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
-        <Toaster
-          position="bottom-right"
-          theme="dark"
-          toastOptions={{
-            style: {
-              background: '#111c33',
-              border: '1px solid #24324d',
-              color: '#e6edf7',
-            },
-          }}
-        />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

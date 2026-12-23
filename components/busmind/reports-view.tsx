@@ -120,7 +120,7 @@ export function ReportsView() {
 
       <section aria-label="Report summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-border bg-card p-4">
+          <div key={tile.label} className="rounded-xl glass p-4">
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{tile.label}</p>
             <p className="mt-2.5 font-mono text-2xl leading-none font-semibold tabular text-foreground">{tile.value}</p>
             <p className="mt-2 text-[11px] text-muted-foreground">{tile.hint}</p>
@@ -130,7 +130,7 @@ export function ReportsView() {
 
       <section
         aria-label="Report filters"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+        className="flex flex-col gap-3 rounded-xl glass p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
       >
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter reports by status">
           {(Object.keys(STATUS_FILTER_LABELS) as StatusFilter[]).map((status) => (
@@ -143,7 +143,7 @@ export function ReportsView() {
                 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 statusFilter === status
                   ? 'border-primary/50 bg-primary/15 text-foreground'
-                  : 'border-border bg-background/40 text-muted-foreground hover:text-foreground',
+                  : 'border-border glass-inset text-muted-foreground hover:text-foreground',
               )}
             >
               {STATUS_FILTER_LABELS[status]}
@@ -158,7 +158,7 @@ export function ReportsView() {
             if (typeof value === 'string') setTypeFilter(value as TypeFilter)
           }}
         >
-          <SelectTrigger className="h-8 w-full border-border bg-background/40 text-xs sm:w-[180px]" aria-label="Filter by report type">
+          <SelectTrigger className="h-8 w-full border-border glass-inset text-xs sm:w-[180px]" aria-label="Filter by report type">
             <SelectValue>{() => TYPE_FILTER_LABELS[typeFilter]}</SelectValue>
           </SelectTrigger>
           <SelectContent align="end">
@@ -182,13 +182,13 @@ export function ReportsView() {
               <article
                 key={report.id}
                 className={cn(
-                  'flex flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/30',
+                  'flex flex-col rounded-xl glass p-4 transition-colors hover:border-primary/30',
                   report.status === 'dismissed' && 'opacity-65',
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                    <span className="grid size-6 place-items-center rounded-md border border-border bg-background/60 text-muted-foreground">
+                    <span className="grid size-6 place-items-center rounded-md border border-border glass-inset text-muted-foreground">
                       <TypeIcon className="size-3.5" aria-hidden />
                     </span>
                     {REPORT_TYPE_META[report.type].label}

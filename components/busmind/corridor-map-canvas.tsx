@@ -107,12 +107,12 @@ export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
         <Polyline
           positions={corridor.path}
           interactive={false}
-          pathOptions={{ color: '#3b8cff', weight: 14, opacity: 0.13, lineCap: 'round', lineJoin: 'round' }}
+          pathOptions={{ color: '#36b88a', weight: 14, opacity: 0.13, lineCap: 'round', lineJoin: 'round' }}
         />
         <Polyline
           positions={corridor.path}
           interactive={false}
-          pathOptions={{ color: '#3b8cff', weight: 3.5, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }}
+          pathOptions={{ color: '#36b88a', weight: 3.5, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }}
         />
 
         {settings.mapStops
@@ -124,7 +124,7 @@ export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
                   key={stop.id}
                   center={[stop.lat, stop.lng]}
                   radius={5}
-                  pathOptions={{ color: '#0b1120', weight: 2, fillColor: '#dbe7f8', fillOpacity: 1 }}
+                  pathOptions={{ color: '#12201a', weight: 2, fillColor: '#e9f6ef', fillOpacity: 1 }}
                 >
                   <Tooltip direction="top" offset={[0, -8]} className="bm-tooltip">
                     <span className="block font-semibold">{stop.name}</span>
@@ -182,7 +182,7 @@ export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
       </MapContainer>
 
       <div className="pointer-events-none absolute top-3 right-3 z-[500] flex flex-col items-end gap-1.5">
-        <span className="rounded-full border border-border bg-background/90 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-primary backdrop-blur">
+        <span className="rounded-full border border-border glass-strong px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-primary backdrop-blur">
           {corridor.code} · {corridor.shortName}
         </span>
         <span className="rounded-full border border-border bg-background/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground backdrop-blur">
@@ -190,18 +190,18 @@ export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
         </span>
       </div>
 
-      <div className="pointer-events-none absolute bottom-5 left-3 z-[500] hidden rounded-lg border border-border bg-background/90 px-3 py-2.5 backdrop-blur sm:block">
+      <div className="pointer-events-none absolute bottom-5 left-3 z-[500] hidden rounded-lg border border-border glass-strong px-3 py-2.5 backdrop-blur sm:block">
         <ul className="flex flex-col gap-1.5 text-[11px] text-muted-foreground">
           <li className="flex items-center gap-2">
             <span className="h-[3px] w-5 rounded-full bg-primary" aria-hidden />
             Corridor route
           </li>
           <li className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full border-2 border-background bg-[#dbe7f8]" aria-hidden />
+            <span className="size-2.5 rounded-full border-2 border-background bg-[#e9f6ef]" aria-hidden />
             Bus stop · hover for crowd
           </li>
           <li className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-primary/70 bg-[#111c33] px-1.5 font-mono text-[9px] text-foreground" aria-hidden>
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/70 bg-[var(--map-pill-bg)] px-1.5 font-mono text-[9px] text-foreground" aria-hidden>
               <span className="size-1.5 rounded-full bg-primary" />
               295-D
             </span>

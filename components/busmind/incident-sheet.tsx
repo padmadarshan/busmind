@@ -114,14 +114,14 @@ export function IncidentSheet() {
 
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="bg-card px-3 py-3">
+              <div key={stat.label} className="glass-inset px-3 py-3">
                 <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{stat.label}</dt>
                 <dd className="mt-1 font-mono text-sm font-semibold tabular text-foreground">{stat.value}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="flex items-start gap-3 rounded-xl border border-border bg-background/50 px-4 py-3.5">
+          <div className="flex items-start gap-3 rounded-xl border border-border glass-inset px-4 py-3.5">
             <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/10 text-primary">
               <TimerReset className="size-3.5" aria-hidden />
             </span>
@@ -149,7 +149,7 @@ export function IncidentSheet() {
                 {recommendations.map((rec) => {
                   const canApply = rec.status === 'pending' && !closed
                   return (
-                    <li key={rec.id} className="rounded-xl border border-border bg-background/50 p-3.5">
+                    <li key={rec.id} className="rounded-xl border border-border glass-inset p-3.5">
                       <p className="text-sm font-medium leading-snug text-foreground text-pretty">{rec.action}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <FeasibilityBadge feasibility={rec.feasibility} />
@@ -217,7 +217,7 @@ export function IncidentSheet() {
               </h3>
               <ul className="mt-3 flex flex-col gap-2">
                 {linkedReports.slice(0, 3).map((report) => (
-                  <li key={report.id} className="rounded-lg border border-border/70 bg-background/40 px-3.5 py-3">
+                  <li key={report.id} className="rounded-lg border border-border/70 glass-inset px-3.5 py-3">
                     <p className="text-xs leading-relaxed text-foreground/90">{`"${report.message}"`}</p>
                     <p className="mt-1.5 text-[11px] text-muted-foreground">
                       {report.reporter} · {report.source} · {relativeTime(report.minutesAgo)} · {report.upvotes} upvotes

@@ -6,6 +6,8 @@ import {
   ChartColumn,
   CircleCheck,
   FlaskConical,
+  Gauge,
+  MessageSquareText,
   Siren,
   Sparkles,
   Timer,
@@ -19,8 +21,9 @@ import {
   computeMetrics,
   corridorDisruptions,
   pendingRecommendations,
+  stopCrowd,
 } from '@/lib/busmind/analytics'
-import { getCorridor } from '@/lib/busmind/data'
+import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_ORDER, RISK_META, busStatusMeta, crowdTone, formatNumber } from '@/lib/busmind/utils'
 import { cn } from '@/lib/utils'
@@ -45,7 +48,7 @@ function MetricCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-border bg-card p-4 transition-colors duration-150 hover:border-primary/35 sm:p-5">
+    <div className="flex flex-col rounded-xl glass p-4 transition-colors duration-150 hover:border-primary/35 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
         <span
@@ -71,7 +74,13 @@ function MetricCard({
   )
 }
 
-export function OverviewView() {
+export function OverviewView({
+  reportedIssues = 0,
+  onOpenReports,
+}: {
+  reportedIssues?: number
+  onOpenReports?: () => void
+}) {
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const metrics = computeMetrics(state)
@@ -79,6 +88,11 @@ export function OverviewView() {
   const monitoring = corridorDisruptions(state).filter((item) => item.status === 'monitoring')
   const pending = pendingRecommendations(state)
   const buses = state.buses.filter((bus) => bus.corridorId === corridor.id)
+  const activeBuses = state.buses.filter((bus) => bus.status !== 'unavailable')
+  const highOccupancyBuses = activeBuses.filter((bus) => bus.occupancy >= 80)
+  const maxCorridorDemand = Math.max(
+    ...CORRIDORS.map((item) => item.stops.reduce((total, stop) => total + stop.dailyBoardings, 0)),
+  )
 
   const riskCounts = RISK_ORDER.map((risk) => ({
     risk,
@@ -175,6 +189,67 @@ export function OverviewView() {
               : 'Run a simulation to draft new plans'}
           </span>
         </MetricCard>
+      </section>
+
+      <section aria-label="Network pulse" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          {
+            label: 'Total buses',
+            value: state.buses.length,
+            hint: 'Across all three corridors',
+            icon: BusFront,
+            tone: 'border-primary/25 bg-primary/10 text-primary',
+          },
+          {
+            label: 'Active buses',
+            value: activeBuses.length,
+            hint: 'On route or running late',
+            icon: CircleCheck,
+            tone: 'border-success/25 bg-success/10 text-success',
+          },
+          {
+            label: 'High occupancy buses',
+            value: highOccupancyBuses.length,
+            hint: 'At or above 80% load',
+            icon: Gauge,
+            tone: 'border-warning/25 bg-warning/10 text-warning',
+          },
+        ].map((tile) => {
+          const Icon = tile.icon
+          return (
+            <div key={tile.label} className="glass rounded-2xl p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{tile.label}</p>
+                <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg border', tile.tone)}>
+                  <Icon className="size-3.5" aria-hidden />
+                </span>
+              </div>
+              <p className="mt-2.5 font-mono text-2xl leading-none font-semibold tabular text-foreground">{tile.value}</p>
+              <p className="mt-2 text-[11px] text-muted-foreground">{tile.hint}</p>
+            </div>
+          )
+        })}
+        <button
+          type="button"
+          onClick={onOpenReports}
+          className="glass glass-hover flex flex-col rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              Reported passenger issues
+            </span>
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-info/25 bg-info/10 text-info">
+              <MessageSquareText className="size-3.5" aria-hidden />
+            </span>
+          </span>
+          <span className="mt-2.5 font-mono text-2xl leading-none font-semibold tabular text-foreground">
+            {reportedIssues}
+          </span>
+          <span className="mt-2 flex items-center gap-1 text-[11px] text-primary">
+            Submitted from passenger portal
+            <ArrowRight className="size-3" aria-hidden />
+          </span>
+        </button>
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -281,7 +356,7 @@ export function OverviewView() {
                       ? 'bg-warning'
                       : 'bg-success'
               return (
-                <li key={bus.id} className="rounded-lg border border-border/70 bg-background/40 px-3 py-2.5">
+                <li key={bus.id} className="rounded-lg border border-border/70 glass-inset px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2">
                       <RouteChip route={bus.route} />
@@ -315,7 +390,62 @@ export function OverviewView() {
         </Panel>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card/60 px-4 py-3 text-[11px] text-muted-foreground">
+      <Panel
+        title="Corridor demand overview"
+        description="Daily boardings, active buses and open incidents across the modelled network"
+        bodyClassName="grid gap-3 p-4 sm:grid-cols-3"
+      >
+        {CORRIDORS.map((item) => {
+          const demand = item.stops.reduce((total, stop) => total + stop.dailyBoardings, 0)
+          const share = Math.round((demand / maxCorridorDemand) * 100)
+          const busesOnCorridor = state.buses.filter(
+            (bus) => bus.corridorId === item.id && bus.status !== 'unavailable',
+          ).length
+          const openIncidents = state.disruptions.filter(
+            (incident) => incident.corridorId === item.id && incident.status !== 'resolved',
+          ).length
+          const avgCrowd = Math.round(
+            item.stops.reduce((total, stop) => total + stopCrowd(state, stop), 0) / item.stops.length,
+          )
+          const focused = item.id === corridor.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => dispatch({ type: 'SET_CORRIDOR', corridorId: item.id })}
+              aria-pressed={focused}
+              className={cn(
+                'flex flex-col rounded-xl border px-4 py-3.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                focused ? 'border-primary/35 bg-primary/[0.07]' : 'glass-inset hover:border-primary/25',
+              )}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-semibold text-primary">{item.code}</span>
+                <span className="text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">
+                  {focused ? 'Focused' : 'Focus →'}
+                </span>
+              </span>
+              <span className="mt-1.5 text-sm font-medium text-foreground">{item.shortName}</span>
+              <span className="mt-2 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-semibold tabular text-foreground">
+                  {formatNumber(demand)}
+                </span>
+                <span className="text-[11px] text-muted-foreground">daily boardings</span>
+              </span>
+              <span className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
+              </span>
+              <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                <span>{busesOnCorridor} active buses</span>
+                <span>{openIncidents} open incidents</span>
+                <span>avg crowd {avgCrowd}%</span>
+              </span>
+            </button>
+          )
+        })}
+      </Panel>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 glass rounded-xl px-4 py-3 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <FlaskConical className="size-3.5" aria-hidden />
           All figures use a fixed sample dataset seeded for {corridor.code}. Nothing on this dashboard is a live BMTC feed.

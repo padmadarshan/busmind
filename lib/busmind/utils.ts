@@ -36,7 +36,7 @@ export const RISK_META: Record<
     bg: 'bg-critical/10',
     border: 'border-critical/30',
     dot: 'bg-critical',
-    hex: '#f2555a',
+    hex: '#e6706b',
     weight: 1,
   },
   high: {
@@ -45,7 +45,7 @@ export const RISK_META: Record<
     bg: 'bg-warning/10',
     border: 'border-warning/30',
     dot: 'bg-warning',
-    hex: '#f5a524',
+    hex: '#e6b85c',
     weight: 0.7,
   },
   medium: {
@@ -54,7 +54,7 @@ export const RISK_META: Record<
     bg: 'bg-info/10',
     border: 'border-info/30',
     dot: 'bg-info',
-    hex: '#3b8cff',
+    hex: '#5bc0eb',
     weight: 0.45,
   },
   low: {
@@ -63,7 +63,7 @@ export const RISK_META: Record<
     bg: 'bg-muted',
     border: 'border-border',
     dot: 'bg-muted-foreground/70',
-    hex: '#8da0be',
+    hex: '#8fa69b',
     weight: 0.2,
   },
 }
@@ -114,9 +114,9 @@ export const REPORT_STATUS_META: Record<ReportStatus, { label: string; text: str
 }
 
 export function crowdTone(crowd: number) {
-  if (crowd >= 80) return { label: 'Heavy', hex: '#f2555a', text: 'text-critical', bar: 'bg-critical' }
-  if (crowd >= 60) return { label: 'Busy', hex: '#f5a524', text: 'text-warning', bar: 'bg-warning' }
-  return { label: 'Normal', hex: '#2dd4bf', text: 'text-success', bar: 'bg-success' }
+  if (crowd >= 80) return { label: 'Heavy', hex: '#e6706b', text: 'text-critical', bar: 'bg-critical' }
+  if (crowd >= 60) return { label: 'Busy', hex: '#e6b85c', text: 'text-warning', bar: 'bg-warning' }
+  return { label: 'Normal', hex: '#36b88a', text: 'text-success', bar: 'bg-success' }
 }
 
 export function busStatusMeta(status: 'on-route' | 'delayed' | 'unavailable') {

@@ -1,7 +1,7 @@
 'use client'
 
-export const AXIS_TICK = { fill: '#8da0be', fontSize: 11 }
-export const GRID_STROKE = '#1d2a44'
+export const AXIS_TICK = { fill: 'var(--muted-foreground)', fontSize: 11 }
+export const GRID_STROKE = 'var(--border)'
 
 export interface TooltipEntry {
   name?: string
@@ -37,7 +37,7 @@ export function ChartTooltip({
             className="flex items-center justify-between gap-4 text-xs"
           >
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 rounded-full" style={{ background: entry.color ?? '#3b8cff' }} aria-hidden />
+              <span className="size-2 rounded-full" style={{ background: entry.color ?? 'var(--primary)' }} aria-hidden />
               {entry.name}
             </span>
             <span className="font-mono font-semibold tabular text-foreground">

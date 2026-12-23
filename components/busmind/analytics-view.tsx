@@ -22,10 +22,12 @@ import {
   buildRecoveryPerformance,
   buildWaitingSeries,
   computeMetrics,
+  stopCrowd,
 } from '@/lib/busmind/analytics'
 import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_ORDER, formatNumber } from '@/lib/busmind/utils'
+import { cn } from '@/lib/utils'
 import { AXIS_TICK, ChartTooltip, GRID_STROKE, LegendDot } from './charts'
 import { PageHeader, Panel, SimulatedBadge } from './shared'
 
@@ -38,6 +40,14 @@ export function AnalyticsView() {
   const crowd = useMemo(() => buildCrowdSeries(state), [state])
   const byCorridor = useMemo(() => buildDisruptionsByCorridor(state), [state])
   const recovery = useMemo(() => buildRecoveryPerformance(state), [state])
+  const busyStops = useMemo(
+    () =>
+      corridor.stops
+        .map((stop) => ({ stop, crowd: stopCrowd(state, stop), boardings: stop.dailyBoardings }))
+        .sort((a, b) => b.crowd - a.crowd)
+        .slice(0, 6),
+    [corridor, state],
+  )
 
   const corridorCode = useMemo(() => {
     const lookup: Record<string, string> = {}
@@ -61,8 +71,8 @@ export function AnalyticsView() {
           className="min-w-0 lg:col-span-7"
           action={
             <div className="hidden flex-wrap items-center gap-3 sm:flex">
-              <LegendDot color="#3b8cff" label="With disruptions" />
-              <LegendDot color="#6b7f9e" label="Scheduled" dashed />
+              <LegendDot color="#36b88a" label="With disruptions" />
+              <LegendDot color="#7f9d8f" label="Scheduled" dashed />
             </div>
           }
         >
@@ -81,14 +91,14 @@ export function AnalyticsView() {
                 />
                 <ChartTip
                   content={<ChartTooltip unit=" min" />}
-                  cursor={{ stroke: '#3b8cff', strokeWidth: 1, strokeDasharray: '3 4' }}
+                  cursor={{ stroke: '#36b88a', strokeWidth: 1, strokeDasharray: '3 4' }}
                 />
-                <ReferenceLine x="15:00" stroke="#2dd4bf" strokeDasharray="4 4" strokeOpacity={0.7} />
+                <ReferenceLine x="15:00" stroke="#5bc0eb" strokeDasharray="4 4" strokeOpacity={0.7} />
                 <Line
                   type="monotone"
                   dataKey="scheduled"
                   name="Scheduled"
-                  stroke="#6b7f9e"
+                  stroke="#7f9d8f"
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   dot={false}
@@ -98,7 +108,7 @@ export function AnalyticsView() {
                   type="monotone"
                   dataKey="actual"
                   name="With disruptions"
-                  stroke="#3b8cff"
+                  stroke="#36b88a"
                   strokeWidth={2.5}
                   dot={false}
                   activeDot={{ r: 4, strokeWidth: 0 }}
@@ -118,8 +128,8 @@ export function AnalyticsView() {
           className="min-w-0 lg:col-span-5"
           action={
             <div className="hidden flex-wrap items-center gap-3 sm:flex">
-              <LegendDot color="#2dd4bf" label="Crowd index" />
-              <LegendDot color="#f2555a" label="Heavy 80%" dashed />
+              <LegendDot color="#5bc0eb" label="Crowd index" />
+              <LegendDot color="#e6706b" label="Heavy 80%" dashed />
             </div>
           }
         >
@@ -128,8 +138,8 @@ export function AnalyticsView() {
               <AreaChart data={crowd} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="crowdFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2dd4bf" stopOpacity={0.38} />
-                    <stop offset="100%" stopColor="#2dd4bf" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#5bc0eb" stopOpacity={0.38} />
+                    <stop offset="100%" stopColor="#5bc0eb" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke={GRID_STROKE} strokeDasharray="3 4" vertical={false} />
@@ -143,13 +153,13 @@ export function AnalyticsView() {
                   ticks={[0, 25, 50, 75, 100]}
                   tickFormatter={(value: number) => `${value}%`}
                 />
-                <ChartTip content={<ChartTooltip unit="%" />} cursor={{ stroke: '#2dd4bf', strokeWidth: 1 }} />
-                <ReferenceLine y={80} stroke="#f2555a" strokeDasharray="4 4" strokeOpacity={0.75} />
+                <ChartTip content={<ChartTooltip unit="%" />} cursor={{ stroke: '#5bc0eb', strokeWidth: 1 }} />
+                <ReferenceLine y={80} stroke="#e6706b" strokeDasharray="4 4" strokeOpacity={0.75} />
                 <Area
                   type="monotone"
                   dataKey="crowd"
                   name="Crowd index"
-                  stroke="#2dd4bf"
+                  stroke="#5bc0eb"
                   strokeWidth={2.5}
                   fill="url(#crowdFill)"
                   activeDot={{ r: 4, strokeWidth: 0 }}
@@ -172,7 +182,7 @@ export function AnalyticsView() {
                 <LegendDot
                   key={risk}
                   color={
-                    risk === 'critical' ? '#f2555a' : risk === 'high' ? '#f5a524' : risk === 'medium' ? '#3b8cff' : '#8da0be'
+                    risk === 'critical' ? '#e6706b' : risk === 'high' ? '#e6b85c' : risk === 'medium' ? '#5bc0eb' : '#8fa69b'
                   }
                   label={risk === 'critical' ? 'Critical' : risk === 'high' ? 'High' : risk === 'medium' ? 'Medium' : 'Low'}
                 />
@@ -190,10 +200,10 @@ export function AnalyticsView() {
                   content={<ChartTooltip labelFormatter={(label) => corridorCode[String(label)] ?? String(label)} />}
                   cursor={{ fill: 'rgba(59, 140, 255, 0.06)' }}
                 />
-                <Bar dataKey="critical" name="Critical" stackId="risk" fill="#f2555a" barSize={40} />
-                <Bar dataKey="high" name="High" stackId="risk" fill="#f5a524" barSize={40} />
-                <Bar dataKey="medium" name="Medium" stackId="risk" fill="#3b8cff" barSize={40} />
-                <Bar dataKey="low" name="Low" stackId="risk" fill="#8da0be" barSize={40} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="critical" name="Critical" stackId="risk" fill="#e6706b" barSize={40} />
+                <Bar dataKey="high" name="High" stackId="risk" fill="#e6b85c" barSize={40} />
+                <Bar dataKey="medium" name="Medium" stackId="risk" fill="#5bc0eb" barSize={40} />
+                <Bar dataKey="low" name="Low" stackId="risk" fill="#8fa69b" barSize={40} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -223,19 +233,19 @@ export function AnalyticsView() {
           className="min-w-0 lg:col-span-7"
         >
           <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
-            <div className="bg-background/60 px-3 py-2.5">
+            <div className="glass-inset px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Actions applied</dt>
               <dd className="mt-0.5 font-mono text-lg font-semibold tabular text-foreground">
                 {recovery.actionsApplied}
               </dd>
             </div>
-            <div className="bg-background/60 px-3 py-2.5">
+            <div className="glass-inset px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Passengers restored</dt>
               <dd className="mt-0.5 font-mono text-lg font-semibold tabular text-foreground">
                 {formatNumber(recovery.passengersRestored)}
               </dd>
             </div>
-            <div className="bg-background/60 px-3 py-2.5">
+            <div className="glass-inset px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Avg time saved</dt>
               <dd className="mt-0.5 font-mono text-lg font-semibold tabular text-success">
                 {recovery.avgMinutesSaved.toFixed(1)} min
@@ -259,7 +269,7 @@ export function AnalyticsView() {
                   type="category"
                   dataKey="label"
                   width={136}
-                  tick={{ fill: '#c7d4e8', fontSize: 11 }}
+                  tick={{ fill: '#dcebe4', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -267,7 +277,7 @@ export function AnalyticsView() {
                   content={<ChartTooltip unit=" min" />}
                   cursor={{ fill: 'rgba(59, 140, 255, 0.06)' }}
                 />
-                <Bar dataKey="minutesSaved" name="Minutes saved" fill="#3b8cff" radius={[0, 4, 4, 0]} barSize={16} />
+                <Bar dataKey="minutesSaved" name="Minutes saved" fill="#36b88a" radius={[0, 4, 4, 0]} barSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -277,6 +287,33 @@ export function AnalyticsView() {
           </p>
         </Panel>
       </div>
+
+      <Panel
+        title="Busiest stops"
+        description={`Top stops on ${corridor.name} by crowd index and daily boardings`}
+        className="min-w-0"
+      >
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {busyStops.map(({ stop, crowd, boardings }) => (
+            <li key={stop.id} className="glass-inset rounded-2xl p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-medium text-foreground">{stop.name}</p>
+                <span className="font-mono text-xs font-semibold tabular text-foreground">{crowd}%</span>
+              </div>
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+                <div
+                  className={cn('h-full rounded-full', crowd >= 80 ? 'bg-critical' : crowd >= 60 ? 'bg-warning' : 'bg-success')}
+                  style={{ width: `${crowd}%` }}
+                />
+              </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {crowd >= 80 ? 'High crowd' : crowd >= 60 ? 'Medium crowd' : 'Low crowd'} ·{' '}
+                {formatNumber(boardings)} daily boardings
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Panel>
 
       <div className="flex items-start gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
         <BarChart3 className="mt-0.5 size-3.5 shrink-0" aria-hidden />

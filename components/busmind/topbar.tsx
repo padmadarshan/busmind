@@ -3,13 +3,16 @@
 import {
   Bell,
   ChevronDown,
+  LogOut,
   Menu as MenuIcon,
   MapPin,
   Route,
   Search,
   Siren,
   TriangleAlert,
+  UserRound,
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,9 +27,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import type { SessionProfile } from '@/lib/auth/profile'
 import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_META } from '@/lib/busmind/utils'
+import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 import { BrandMark, SidebarContent } from './sidebar'
 import { RiskBadge, RouteChip } from './shared'
@@ -308,8 +313,25 @@ function NotificationsMenu() {
   )
 }
 
-function UserMenu() {
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'OP'
+  return (parts[0][0] + (parts[1]?.[0] ?? '')).toUpperCase()
+}
+
+function UserMenu({ profile }: { profile: SessionProfile }) {
+  const router = useRouter()
   const { dispatch } = useBusMind()
+  const name = profile.displayName || profile.email?.split('@')[0] || 'Operator'
+  const email = profile.email ?? 'operator@busmindgov.in'
+
+  async function signOut() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.replace('/government-login')
+    router.refresh()
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -317,25 +339,28 @@ function UserMenu() {
           <Button
             variant="ghost"
             className="h-9 gap-2 rounded-lg px-1.5 text-left hover:bg-accent sm:px-2"
-            aria-label="Account menu for Arjun Kulkarni"
+            aria-label={`Account menu for ${name}`}
           />
         }
       >
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/15 font-mono text-[10.5px] font-semibold text-primary ring-1 ring-primary/30">
-          AK
+          {initials(name)}
         </span>
         <span className="hidden min-w-0 flex-col leading-tight xl:flex">
-          <span className="truncate text-xs font-medium text-foreground">Arjun Kulkarni</span>
-          <span className="truncate text-[10.5px] text-muted-foreground">Corridor Ops Lead</span>
+          <span className="truncate text-xs font-medium text-foreground">{name}</span>
+          <span className="truncate text-[10.5px] text-muted-foreground">Government operator</span>
         </span>
         <ChevronDown className="hidden size-3.5 text-muted-foreground xl:block" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 p-1.5">
+      <DropdownMenuContent align="end" className="w-64 p-1.5">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="px-2 py-1.5 text-xs text-muted-foreground">Signed in as</DropdownMenuLabel>
           <div className="px-2 pb-2">
-            <p className="text-sm font-medium text-foreground">Arjun Kulkarni</p>
-            <p className="text-[11px] text-muted-foreground">arjun.k@busmind.demo · Bengaluru North</p>
+            <p className="text-sm font-medium text-foreground">{name}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{email}</p>
+            <p className="mt-1 inline-flex rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-primary">
+              Government access
+            </p>
           </div>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -351,17 +376,26 @@ function UserMenu() {
         >
           Reset demo data
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push('/passenger')} className="gap-2 px-2 py-2 text-xs">
+          <UserRound className="size-3.5" aria-hidden />
+          Open passenger portal
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={signOut} className="gap-2 px-2 py-2 text-xs">
+          <LogOut className="size-3.5" aria-hidden />
+          Sign out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-export function Topbar() {
+export function Topbar({ profile, reportCount = 0 }: { profile: SessionProfile; reportCount?: number }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="glass-bar sticky top-0 z-30 border-b border-border/70">
         <div className="flex h-16 items-center gap-2.5 px-4 sm:gap-3 sm:px-6 lg:px-8">
           <Button
             variant="ghost"
@@ -383,12 +417,12 @@ export function Topbar() {
           </div>
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
-            <span className="mr-1.5 hidden items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10.5px] text-muted-foreground 2xl:inline-flex">
+            <span className="mr-1.5 hidden items-center gap-2 rounded-full glass px-2.5 py-1 font-mono text-[10.5px] text-muted-foreground 2xl:inline-flex">
               <span className="bm-live-dot text-success" aria-hidden />
               Demo feed · 15:10 IST
             </span>
             <NotificationsMenu />
-            <UserMenu />
+            <UserMenu profile={profile} />
           </div>
         </div>
 
@@ -399,9 +433,9 @@ export function Topbar() {
       </header>
 
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent side="left" className="w-[288px] gap-0 border-sidebar-border bg-sidebar p-0 sm:max-w-[288px]">
+        <SheetContent side="left" className="glass-sidebar w-[288px] gap-0 border-sidebar-border p-0 sm:max-w-[288px]">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
+          <SidebarContent onNavigate={() => setMobileNavOpen(false)} reportCount={reportCount} />
         </SheetContent>
       </Sheet>
     </>

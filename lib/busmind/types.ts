@@ -5,11 +5,13 @@ export type RecommendationStatus = 'pending' | 'accepted' | 'dismissed'
 export type BusStatus = 'on-route' | 'delayed' | 'unavailable'
 export type ReportType = 'overcrowding' | 'missed-bus' | 'breakdown' | 'delay'
 export type ReportStatus = 'new' | 'corroborated' | 'dismissed'
-export type ScenarioId = 'breakdown' | 'missed-service' | 'demand-surge' | 'bus-unavailable'
+export type ScenarioId = 'breakdown' | 'missed-service' | 'demand-surge' | 'bus-unavailable' | 'extra-buses'
 
 export type ViewId =
   | 'overview'
   | 'disruptions'
+  | 'crowd'
+  | 'fleet'
   | 'recommendations'
   | 'reports'
   | 'analytics'
@@ -96,6 +98,7 @@ export interface Recommendation {
   status: RecommendationStatus
   createdAt: string
   acceptedAt?: string
+  completedAt?: string
   dismissedReason?: string
   simulated?: boolean
   restoresBusId?: string
@@ -180,4 +183,5 @@ export interface BusMindState {
   selectedIncidentId: string | null
   simCounter: number
   clockOffset: number
+  allocation: Record<string, number>
 }

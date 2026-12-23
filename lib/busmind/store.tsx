@@ -25,6 +25,7 @@ import type {
   Recommendation,
   ScenarioId,
   Settings,
+  SimulationRun,
   ViewId,
 } from './types'
 import { DEMO_CLOCK_MIN, RISK_META, formatClock } from './utils'
@@ -35,7 +36,9 @@ export type Action =
   | { type: 'OPEN_INCIDENT'; id: string }
   | { type: 'CLOSE_INCIDENT' }
   | { type: 'ACCEPT_RECOMMENDATION'; id: string }
+  | { type: 'COMPLETE_RECOMMENDATION'; id: string }
   | { type: 'DISMISS_RECOMMENDATION'; id: string }
+  | { type: 'RUN_ALLOCATION'; buses: number }
   | { type: 'RUN_SIMULATION'; scenarioId: ScenarioId }
   | { type: 'SET_REPORT_STATUS'; id: string; status: 'corroborated' | 'dismissed' }
   | { type: 'MARK_ALERTS_READ' }
@@ -67,6 +70,7 @@ export function createInitialState(): BusMindState {
     selectedIncidentId: null,
     simCounter: 0,
     clockOffset: 0,
+    allocation: {},
   }
 }
 
@@ -565,6 +569,93 @@ export function reducer(state: BusMindState, action: Action): BusMindState {
       return { ...state, selectedIncidentId: null }
     case 'ACCEPT_RECOMMENDATION':
       return acceptRecommendation(state, action.id)
+    case 'COMPLETE_RECOMMENDATION': {
+      const rec = state.recommendations.find((item) => item.id === action.id)
+      if (!rec || rec.status !== 'accepted') return state
+      const target = state.disruptions.find((item) => item.id === rec.disruptionId)
+      const at = formatClock(DEMO_CLOCK_MIN + state.clockOffset + 1)
+      const disruptions =
+        target && target.status !== 'resolved'
+          ? state.disruptions.map((item) =>
+              item.id === target.id
+                ? {
+                    ...item,
+                    status: 'resolved' as const,
+                    queue: 0,
+                    etaMin: 0,
+                    timeline: [
+                      ...item.timeline,
+                      {
+                        at,
+                        label: 'Recovery plan completed',
+                        detail: `${rec.shortLabel} marked complete by the operator; residual exposure cleared.`,
+                      },
+                      { at, label: 'Incident resolved', detail: 'Incident closed after the recovery plan was completed.' },
+                    ],
+                  }
+                : item,
+            )
+          : state.disruptions
+      const recommendations = state.recommendations.map((item) => {
+        if (item.id === rec.id) return { ...item, completedAt: at }
+        if (item.disruptionId === rec.disruptionId && item.status === 'pending') {
+          return {
+            ...item,
+            status: 'dismissed' as const,
+            dismissedReason: 'Incident closed when the recovery plan completed',
+          }
+        }
+        return item
+      })
+      return {
+        ...state,
+        disruptions,
+        recommendations,
+        alerts: [
+          {
+            id: `al-complete-${state.clockOffset}-${rec.id}`,
+            title: `Plan completed — ${rec.shortLabel}`,
+            detail: 'Residual incident exposure cleared by the operator.',
+            severity: 'info',
+            at,
+            read: false,
+          },
+          ...state.alerts,
+        ],
+        clockOffset: state.clockOffset + 1,
+      }
+    }
+    case 'RUN_ALLOCATION': {
+      const requested = Math.max(1, Math.min(4, Math.round(action.buses)))
+      const corridor = getCorridor(state.corridorId)
+      const n = state.simCounter + 1
+      const at = formatClock(DEMO_CLOCK_MIN + state.clockOffset + 1)
+      const existing = state.allocation[corridor.id] ?? 0
+      const total = Math.min(6, existing + requested)
+      const added = total - existing
+      const run: SimulationRun = {
+        id: `run-alloc-${n}`,
+        scenarioId: 'extra-buses',
+        title: `Allocation plan · ${added} extra bus${added === 1 ? '' : 'es'} on ${corridor.shortName}`,
+        at,
+        corridorId: corridor.id,
+        disruptionId: '',
+        recommendationIds: [],
+        effects: [
+          `${added} additional bus${added === 1 ? '' : 'es'} allocated to ${corridor.code} (simulated)`,
+          `Average waiting time reduced by ${(added * 0.85).toFixed(1)} min (simulated)`,
+          `Crowd index reduced by about ${added * 3} points at corridor stops (simulated)`,
+          `Total simulated allocation on ${corridor.code}: ${total} extra bus${total === 1 ? '' : 'es'} · persists until demo reset`,
+        ],
+      }
+      return {
+        ...state,
+        allocation: { ...state.allocation, [corridor.id]: total },
+        simulations: [run, ...state.simulations],
+        simCounter: n,
+        clockOffset: state.clockOffset + 1,
+      }
+    }
     case 'DISMISS_RECOMMENDATION':
       return {
         ...state,
