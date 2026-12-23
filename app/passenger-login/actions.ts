@@ -3,6 +3,7 @@
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { headers } from 'next/headers'
 import { authErrorMessage } from '@/lib/auth/errors'
+import { sendWelcomeEmail } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -11,6 +12,16 @@ const MAX_SIGNUPS_PER_WINDOW = 6
 const recentSignups = new Map<string, number[]>()
 
 type RegisterResult = { ok: true } | { ok: false; error: string }
+
+function resolveAppUrl(headerList: Headers) {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  if (configured) return configured.replace(/\/+$/, '')
+  const host = headerList.get('x-forwarded-host') ?? headerList.get('host')
+  if (!host) return 'http://localhost:3000'
+  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1')
+  const proto = headerList.get('x-forwarded-proto') ?? (isLocal ? 'http' : 'https')
+  return `${proto}://${host}`
+}
 
 function isRateLimited(key: string) {
   const now = Date.now()
@@ -82,6 +93,17 @@ export async function registerPassenger(input: {
       ok: false,
       error: authErrorMessage(createError, 'We could not create your account right now. Please try again.'),
     }
+  }
+
+  try {
+    const delivery = await sendWelcomeEmail({
+      email,
+      displayName: displayName || null,
+      appUrl: resolveAppUrl(headerList),
+    })
+    console.log('[welcome-email]', delivery.status, delivery.provider)
+  } catch {
+    // A welcome-email problem must never block account creation.
   }
 
   const supabase = await createClient()
