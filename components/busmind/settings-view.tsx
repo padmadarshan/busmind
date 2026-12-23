@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch'
 import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Settings } from '@/lib/busmind/types'
+import { EmailOutboxPanel } from './email-outbox-panel'
 import { PageHeader, Panel, SimulatedBadge } from './shared'
 
 function ToggleRow({
@@ -198,6 +199,8 @@ export function SettingsView() {
             </span>
           </div>
         </Panel>
+
+        <EmailOutboxPanel />
       </div>
     </div>
   )
