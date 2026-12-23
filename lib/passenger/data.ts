@@ -5,15 +5,15 @@ import { clockAgo, crowdTone } from '@/lib/busmind/utils'
 export const PASSENGER_DEMO_CLOCK = '15:10 IST'
 
 const ROUTE_HEADWAY: Record<string, number> = {
-  '295-D': 15,
-  '294-E': 12,
-  '288-A': 20,
-  '289': 10,
-  '289-A': 14,
-  '280-E': 15,
-  '276': 12,
-  '276-A': 12,
-  '401-K': 18,
+  '401-BJ': 15,
+  '401-AK': 12,
+  '289-A': 20,
+  '280': 10,
+  '281': 14,
+  '280-K': 15,
+  '250': 12,
+  '250-AC': 12,
+  '250-A': 18,
 }
 
 export function routeHeadway(route: string) {

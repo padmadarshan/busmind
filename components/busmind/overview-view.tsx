@@ -448,7 +448,7 @@ export function OverviewView({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 glass rounded-xl px-4 py-3 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <FlaskConical className="size-3.5" aria-hidden />
-          All figures use a fixed sample dataset seeded for {corridor.code}. Nothing on this dashboard is a live BMTC feed.
+          Stops and routes come from the BMTC GTFS demo dataset in Supabase; operating figures are simulated for {corridor.code}. Nothing on this dashboard is a live BMTC feed.
         </span>
         <span className="ml-auto hidden items-center gap-1.5 font-mono sm:inline-flex">
           Sample window · 06:00–15:10 IST · {corridor.routes.join(' / ')}

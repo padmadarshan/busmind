@@ -262,7 +262,7 @@ export function PassengerShell({
             )}
             <p className="mt-3 flex items-start gap-1.5 px-1 text-[10.5px] leading-relaxed text-muted-foreground">
               <FlaskConical className="mt-0.5 size-3 shrink-0" aria-hidden />
-              Simulated transit data for demonstration. Reports are stored securely for this demo.
+              BMTC GTFS stops & routes · simulated operations. Reports are stored securely for this demo.
             </p>
           </div>
         </aside>
@@ -394,7 +394,7 @@ export function PassengerShell({
 
           <footer className="hidden border-t border-primary/10 px-8 py-4 text-[11px] text-muted-foreground lg:block">
             <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2">
-              <span>BusMind passenger portal · demo with simulated transit data</span>
+              <span>BusMind passenger portal · BMTC GTFS stops · simulated operations</span>
               <span className="inline-flex items-center gap-1.5 font-mono">
                 <Radar className="size-3.5" aria-hidden />
                 Shared with the operator console

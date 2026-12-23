@@ -60,7 +60,7 @@ export default function PassengerLoginPage() {
                     <BusFront className="size-4" aria-hidden />
                   </span>
                   <span className="text-xs leading-tight">
-                    <span className="block font-semibold">Next 294-E · 4 min</span>
+                    <span className="block font-semibold">Next 401-AK · 4 min</span>
                     <span className="block text-[11px] text-[#bfd9cd]">Yelahanka · 92% full</span>
                   </span>
                 </div>
@@ -101,7 +101,7 @@ export default function PassengerLoginPage() {
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-primary/10 py-4 text-[11px] text-muted-foreground">
-          <span>BusMind passenger portal · simulated transit data</span>
+          <span>BusMind passenger portal · BMTC GTFS stops · simulated operations</span>
           <span className="font-mono">Bengaluru corridors · 3 routes sets</span>
         </footer>
       </div>
