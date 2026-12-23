@@ -24,7 +24,7 @@ export function IncidentCard({
   return (
     <article
       className={cn(
-        'group relative flex flex-col rounded-xl border border-border bg-card transition-colors duration-150 hover:border-primary/45 hover:bg-elevated/60 focus-within:border-primary/60',
+        'group relative flex flex-col rounded-xl glass transition-colors duration-150 hover:border-primary/45 hover:bg-elevated/60 focus-within:border-primary/60',
         isResolved && 'opacity-80',
         className,
       )}
@@ -49,7 +49,7 @@ export function IncidentCard({
           </p>
         </div>
 
-        <dl className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 bg-background/50 px-3 py-2.5">
+        <dl className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 glass-inset px-3 py-2.5">
           <div className="min-w-0">
             <dt className="text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Service gap</dt>
             <dd className="mt-0.5 font-mono text-sm font-semibold tabular text-foreground">

@@ -96,7 +96,7 @@ export function DisruptionsView() {
 
       <section
         aria-label="Incident filters"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 sm:p-4"
+        className="flex flex-col gap-3 rounded-xl glass p-3.5 sm:p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by risk level">
@@ -116,7 +116,7 @@ export function DisruptionsView() {
                     'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     active
                       ? 'border-primary/50 bg-primary/15 text-foreground'
-                      : 'border-border bg-background/40 text-muted-foreground hover:border-border hover:text-foreground',
+                      : 'border-border glass-inset text-muted-foreground hover:border-border hover:text-foreground',
                   )}
                 >
                   {risk !== 'all' ? (
@@ -136,7 +136,7 @@ export function DisruptionsView() {
                 if (typeof value === 'string') setStatusFilter(value as StatusFilter)
               }}
             >
-              <SelectTrigger className="h-8 w-[148px] border-border bg-background/40 text-xs" aria-label="Filter by status">
+              <SelectTrigger className="h-8 w-[148px] border-border glass-inset text-xs" aria-label="Filter by status">
                 <SelectValue>{() => STATUS_LABELS[statusFilter]}</SelectValue>
               </SelectTrigger>
               <SelectContent align="end">
@@ -154,7 +154,7 @@ export function DisruptionsView() {
                 if (typeof value === 'string') setSortKey(value as SortKey)
               }}
             >
-              <SelectTrigger className="h-8 w-[184px] border-border bg-background/40 text-xs" aria-label="Sort incidents">
+              <SelectTrigger className="h-8 w-[184px] border-border glass-inset text-xs" aria-label="Sort incidents">
                 <SelectValue>{() => SORT_LABELS[sortKey]}</SelectValue>
               </SelectTrigger>
               <SelectContent align="end">

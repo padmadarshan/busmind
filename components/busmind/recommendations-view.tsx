@@ -95,7 +95,7 @@ export function RecommendationsView() {
         {tiles.map((tile) => {
           const Icon = tile.icon
           return (
-            <div key={tile.label} className="rounded-xl border border-border bg-card p-4">
+            <div key={tile.label} className="rounded-xl glass p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                   {tile.label}

@@ -48,51 +48,151 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-geist-sans), ui-serif, serif;
+  --font-serif: var(--font-plus-jakarta), ui-serif, serif;
 }
 
-:root,
-.dark {
+/* ============================================================
+   BusMind design system
+   Default theme = Passenger portal (emerald glass on ivory)
+   .theme-gov    = Government portal (dark emerald glass)
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  --background: #f6f5ef;
+  --foreground: #253b35;
+  --card: #ffffff;
+  --card-foreground: #253b35;
+  --popover: #fdfefb;
+  --popover-foreground: #253b35;
+  --primary: #0d6b50;
+  --primary-foreground: #f4fff9;
+  --secondary: #e1f0e8;
+  --secondary-foreground: #15483a;
+  --muted: #eaf1ea;
+  --muted-foreground: #5a7168;
+  --accent: #dcf1e6;
+  --accent-foreground: #103f32;
+  --destructive: #c4453f;
+  --border: rgba(13, 107, 80, 0.16);
+  --input: rgba(255, 255, 255, 0.72);
+  --ring: #24a879;
+  --chart-1: #0d6b50;
+  --chart-2: #24a879;
+  --chart-3: #c48f2c;
+  --chart-4: #c2413b;
+  --chart-5: #5a7168;
+  --radius: 0.9rem;
+  --sidebar: rgba(255, 255, 255, 0.55);
+  --sidebar-foreground: #29463d;
+  --sidebar-primary: #0d6b50;
+  --sidebar-primary-foreground: #f4fff9;
+  --sidebar-accent: rgba(13, 107, 80, 0.1);
+  --sidebar-accent-foreground: #0d6b50;
+  --sidebar-border: rgba(255, 255, 255, 0.7);
+  --sidebar-ring: #24a879;
+  --success: #0d6b50;
+  --warning: #a9701a;
+  --critical: #bf3b35;
+  --info: #1c6f8f;
+  --elevated: #ffffff;
+
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-border-strong: rgba(13, 107, 80, 0.32);
+  --glass-inset: rgba(255, 255, 255, 0.45);
+  --glass-border-subtle: rgba(255, 255, 255, 0.62);
+  --glass-fallback: #fbfcf7;
+  --glass-shadow: 0 22px 46px -28px rgba(13, 107, 80, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-shadow-hover: 0 30px 54px -26px rgba(13, 107, 80, 0.48), 0 0 0 1px rgba(36, 168, 121, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-blur: 18px;
+  --page-bg: radial-gradient(760px 520px at 6% -4%, rgba(36, 168, 121, 0.18), transparent 62%),
+    radial-gradient(680px 480px at 98% 4%, rgba(13, 107, 80, 0.12), transparent 58%),
+    radial-gradient(540px 420px at 50% 110%, rgba(36, 168, 121, 0.1), transparent 60%),
+    linear-gradient(180deg, #f6f5ef 0%, #eef5ef 46%, #f6f5ef 100%);
+  --map-bg: #e7efe8;
+  --map-tooltip-bg: rgba(255, 255, 255, 0.95);
+  --map-tooltip-border: rgba(13, 107, 80, 0.2);
+  --map-tooltip-text: #253b35;
+  --map-control-bg: rgba(255, 255, 255, 0.92);
+  --map-control-text: #253b35;
+  --map-control-border: rgba(13, 107, 80, 0.18);
+  --map-pill-bg: rgba(255, 255, 255, 0.94);
+  --map-pill-text: #0d6b50;
+  --map-pill-border: rgba(13, 107, 80, 0.35);
+}
+
+.theme-gov,
+body:has(.theme-gov) {
   color-scheme: dark;
-  --background: #0b1120;
-  --foreground: #e6edf7;
-  --card: #0f1729;
-  --card-foreground: #e6edf7;
-  --popover: #111c33;
-  --popover-foreground: #e6edf7;
-  --primary: #3b8cff;
-  --primary-foreground: #061021;
-  --secondary: #17233c;
-  --secondary-foreground: #dce7f7;
-  --muted: #141f35;
-  --muted-foreground: #8da0be;
-  --accent: #1a2942;
-  --accent-foreground: #eef4ff;
-  --destructive: #f2555a;
-  --border: #1d2a44;
-  --input: #263450;
-  --ring: #3b8cff;
-  --chart-1: #3b8cff;
-  --chart-2: #2dd4bf;
-  --chart-3: #f5a524;
-  --chart-4: #f2555a;
-  --chart-5: #6b7f9e;
-  --radius: 0.75rem;
-  --sidebar: #111827;
-  --sidebar-foreground: #c7d4e8;
-  --sidebar-primary: #3b8cff;
-  --sidebar-primary-foreground: #061021;
-  --sidebar-accent: #1b2940;
-  --sidebar-accent-foreground: #f4f8ff;
-  --sidebar-border: #1c2940;
-  --sidebar-ring: #3b8cff;
-  --success: #2dd4bf;
-  --warning: #f5a524;
-  --critical: #f2555a;
-  --info: #3b8cff;
-  --elevated: #132036;
+
+  --background: #171d1b;
+  --foreground: #e9eee9;
+  --card: #1d2824;
+  --card-foreground: #e9eee9;
+  --popover: #1c2723;
+  --popover-foreground: #e9eee9;
+  --primary: #36b88a;
+  --primary-foreground: #062117;
+  --secondary: #26332d;
+  --secondary-foreground: #dcebe4;
+  --muted: #202c27;
+  --muted-foreground: #9db4a9;
+  --accent: #26332d;
+  --accent-foreground: #f1f7f3;
+  --destructive: #e06c6c;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: #36b88a;
+  --chart-1: #36b88a;
+  --chart-2: #5bc0eb;
+  --chart-3: #e6b85c;
+  --chart-4: #e6706b;
+  --chart-5: #7f9d8f;
+  --sidebar: rgba(23, 29, 27, 0.55);
+  --sidebar-foreground: #c8d8d0;
+  --sidebar-primary: #36b88a;
+  --sidebar-primary-foreground: #062117;
+  --sidebar-accent: rgba(54, 184, 138, 0.14);
+  --sidebar-accent-foreground: #eef8f3;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #36b88a;
+  --success: #36b88a;
+  --warning: #e6b85c;
+  --critical: #e6706b;
+  --info: #5bc0eb;
+  --elevated: #223029;
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(54, 184, 138, 0.45);
+  --glass-inset: rgba(255, 255, 255, 0.045);
+  --glass-border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-fallback: #1f2a26;
+  --glass-shadow: 0 26px 52px -28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow-hover: 0 34px 62px -28px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(54, 184, 138, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-blur: 16px;
+  --page-bg: radial-gradient(900px 620px at 8% -12%, rgba(54, 184, 138, 0.17), transparent 62%),
+    radial-gradient(720px 520px at 96% 2%, rgba(54, 184, 138, 0.09), transparent 58%),
+    radial-gradient(800px 600px at 50% 115%, rgba(54, 184, 138, 0.07), transparent 60%),
+    linear-gradient(180deg, #171d1b 0%, #121815 52%, #171d1b 100%);
+  --map-bg: #171d1b;
+  --map-tooltip-bg: rgba(24, 34, 30, 0.96);
+  --map-tooltip-border: rgba(54, 184, 138, 0.32);
+  --map-tooltip-text: #e9eee9;
+  --map-control-bg: rgba(28, 40, 35, 0.94);
+  --map-control-text: #e9eee9;
+  --map-control-border: rgba(255, 255, 255, 0.14);
+  --map-pill-bg: rgba(24, 34, 30, 0.94);
+  --map-pill-text: #e9eee9;
+  --map-pill-border: rgba(54, 184, 138, 0.65);
 }
 
 @layer base {
@@ -107,13 +207,111 @@
     font-feature-settings: 'ss01', 'cv11';
   }
   ::selection {
-    background: rgba(59, 140, 255, 0.32);
-    color: #f4f8ff;
+    background: rgba(36, 168, 121, 0.26);
+    color: inherit;
   }
   button,
   [role='button'],
   a {
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.theme-passenger,
+.theme-gov {
+  background-color: var(--background);
+  background-image: var(--page-bg);
+  background-attachment: fixed;
+  color: var(--foreground);
+  min-height: 100svh;
+}
+
+@layer components {
+  /* Frosted glass surface — works for cards, panels, bars */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-strong {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-inset {
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border-subtle);
+  }
+
+  .glass-bar {
+    background: color-mix(in oklab, var(--background) 68%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+
+  .glass-sidebar {
+    background: var(--sidebar);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .glass-hover {
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease,
+      background-color 0.22s ease;
+  }
+
+  .glass-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-hover);
+  }
+
+  .glass-input {
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border-subtle);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+
+  .glass-input:focus-within,
+  .glass-input:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent);
+  }
+
+  .emerald-glow {
+    box-shadow: 0 12px 30px -12px rgba(36, 168, 121, 0.65), 0 0 0 1px rgba(36, 168, 121, 0.18);
+  }
+
+  .text-emerald-gradient {
+    background: linear-gradient(120deg, var(--primary) 0%, #24a879 55%, #7ad6b4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--glass-fallback);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-hover {
+    transition: none;
+  }
+  .glass-hover:hover {
+    transform: none;
   }
 }
 
@@ -123,14 +321,16 @@
   }
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #24324d transparent;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
   }
 }
 
-/* ---------- Leaflet dark tuning ---------- */
+/* ============================================================
+   Leaflet map theming
+   ============================================================ */
 
 .leaflet-container {
-  background: #0b1120;
+  background: var(--map-bg, #0b1120);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 12px;
   outline: none;
@@ -140,10 +340,14 @@
   color: var(--primary);
 }
 
-/* OpenStreetMap light tiles recoloured into the dashboard's dark palette */
-
+/* Government map: OSM tiles recoloured into a dark emerald charcoal */
 .bm-map .leaflet-tile-pane {
-  filter: grayscale(1) invert(0.9) contrast(1.08) brightness(0.66) sepia(1) hue-rotate(185deg) saturate(1.5);
+  filter: grayscale(1) invert(0.9) contrast(1.08) brightness(0.66) sepia(1) hue-rotate(95deg) saturate(1.25);
+}
+
+/* Passenger map: soft ivory / mint tint over standard OSM tiles */
+.bm-map-light .leaflet-tile-pane {
+  filter: saturate(0.62) contrast(0.92) brightness(1.04) sepia(0.08);
 }
 
 .bm-div-icon {
@@ -152,72 +356,75 @@
 }
 
 .leaflet-control-zoom {
-  border: 1px solid #24324d !important;
+  border: 1px solid var(--map-control-border) !important;
   border-radius: 10px !important;
   overflow: hidden;
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
 }
 
 .leaflet-control-zoom a {
-  background: #111c33 !important;
-  color: #dce7f7 !important;
-  border-bottom-color: #24324d !important;
+  background: var(--map-control-bg) !important;
+  color: var(--map-control-text) !important;
+  border-bottom-color: var(--map-control-border) !important;
   width: 32px !important;
   height: 32px !important;
   line-height: 30px !important;
   font-size: 18px !important;
+  transition: background-color 0.15s ease;
 }
 
 .leaflet-control-zoom a:hover {
-  background: #1a2942 !important;
+  background: color-mix(in oklab, var(--map-control-bg) 85%, var(--primary)) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(11, 17, 32, 0.78) !important;
-  color: #7d8fae !important;
+  background: color-mix(in oklab, var(--background) 80%, transparent) !important;
+  color: var(--muted-foreground) !important;
   font-size: 10px;
   border-top-left-radius: 8px;
   padding: 2px 6px;
 }
 
 .leaflet-control-attribution a {
-  color: #9fb3d4 !important;
+  color: var(--primary) !important;
 }
 
 .bm-tooltip {
-  background: #111c33 !important;
-  color: #e6edf7 !important;
-  border: 1px solid #2a3a58 !important;
-  border-radius: 8px !important;
-  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.9) !important;
+  background: var(--map-tooltip-bg) !important;
+  color: var(--map-tooltip-text) !important;
+  border: 1px solid var(--map-tooltip-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.55) !important;
   padding: 6px 9px !important;
   font-size: 11.5px !important;
   line-height: 1.45 !important;
   white-space: nowrap;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .bm-tooltip::before {
   display: none !important;
 }
 
-/* Map markers rendered through L.divIcon */
-
 .bm-bus {
   position: absolute;
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 7px 3px 5px;
+  padding: 3px 8px 3px 6px;
   border-radius: 999px;
-  background: #111c33;
-  border: 1px solid rgba(59, 140, 255, 0.7);
-  color: #eaf2ff;
+  background: var(--map-pill-bg);
+  border: 1px solid var(--map-pill-border);
+  color: var(--map-pill-text);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(59, 140, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45), 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
   transform: translate(-50%, -50%);
 }
 
@@ -227,15 +434,15 @@
 }
 
 .bm-bus[data-status='delayed'] {
-  border-color: rgba(245, 165, 36, 0.8);
-  color: #ffe4b3;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(245, 165, 36, 0.14);
+  border-color: var(--warning);
+  color: var(--warning);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45), 0 0 0 3px color-mix(in oklab, var(--warning) 16%, transparent);
 }
 
 .bm-bus[data-status='unavailable'] {
-  border-color: rgba(242, 85, 90, 0.8);
-  color: #ffd6d8;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(242, 85, 90, 0.16);
+  border-color: var(--critical);
+  color: var(--critical);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45), 0 0 0 3px color-mix(in oklab, var(--critical) 18%, transparent);
 }
 
 .bm-incident {
@@ -260,8 +467,8 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  color: #0b1120;
-  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.8);
+  color: #06140f;
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.55);
 }
 
 .bm-incident-core svg {
@@ -307,19 +514,11 @@
   background: currentColor;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bm-incident-ring,
-  .bm-live-dot::before {
-    animation: none;
-  }
-}
-
 /* Radar sweep inside the BusMind logo mark */
-
 .bm-logo-sweep {
   position: absolute;
   inset: -45%;
-  background: conic-gradient(from 0deg, transparent 0deg, rgba(59, 140, 255, 0.55) 38deg, transparent 86deg);
+  background: conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, var(--primary) 60%, transparent) 38deg, transparent 86deg);
   animation: bm-rotate 4.8s linear infinite;
 }
 
@@ -329,7 +528,28 @@
   }
 }
 
+/* Passenger map stop marker */
+.bm-stop-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 4px 10px -2px rgba(13, 107, 80, 0.45);
+}
+
+/* Decorative aurora shapes for landing / auth pages */
+.bm-aurora {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(64px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bm-incident-ring,
+  .bm-live-dot::before,
   .bm-logo-sweep {
     animation: none;
   }

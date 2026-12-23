@@ -136,7 +136,7 @@ export function SettingsView() {
               checked={settings.autoResolveLinked}
               onCheckedChange={setSetting('autoResolveLinked')}
             />
-            <p className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-background/50 px-3.5 py-3 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 flex items-start gap-2 rounded-lg border border-border glass-inset px-3.5 py-3 text-[11px] leading-relaxed text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
               {settings.autoResolveLinked
                 ? 'Current behaviour: applying one plan closes the incident, marks sibling plans as dismissed, restores reserved buses and clears linked crowd surges.'
@@ -153,24 +153,24 @@ export function SettingsView() {
           bodyClassName="flex flex-col gap-4 px-4 py-4 sm:px-5"
         >
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
-            <div className="bg-background/60 px-3.5 py-3">
+            <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Data source</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">Simulated demo dataset</dd>
               <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">seed 2026.12 · fixed values</dd>
             </div>
-            <div className="bg-background/60 px-3.5 py-3">
+            <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Network model</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">
                 {CORRIDORS.length} corridors · {totalStops} stops
               </dd>
               <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">{totalRoutes} routes · 3 interchanges</dd>
             </div>
-            <div className="bg-background/60 px-3.5 py-3">
+            <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Recovery model</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">Recovery Radar v2.4</dd>
               <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">rules + weighted scoring</dd>
             </div>
-            <div className="bg-background/60 px-3.5 py-3">
+            <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Simulation target</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">
                 {corridor.code} · {corridor.shortName}

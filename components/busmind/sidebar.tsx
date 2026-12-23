@@ -1,8 +1,10 @@
 'use client'
 
 import {
+  BusFront,
   ChartColumn,
   FlaskConical,
+  Gauge,
   LayoutDashboard,
   MessageSquareWarning,
   Radar,
@@ -31,6 +33,8 @@ export const NAV_GROUPS: { label: string; items: Omit<NavItem, 'count' | 'countT
     items: [
       { id: 'overview', label: 'Overview', shortLabel: 'Overview', icon: LayoutDashboard },
       { id: 'disruptions', label: 'Live Disruptions', shortLabel: 'Disruptions', icon: Siren },
+      { id: 'crowd', label: 'Crowd Monitoring', shortLabel: 'Crowd', icon: Gauge },
+      { id: 'fleet', label: 'Fleet Management', shortLabel: 'Fleet', icon: BusFront },
       { id: 'recommendations', label: 'Recovery Recommendations', shortLabel: 'Recovery', icon: Sparkles },
       { id: 'reports', label: 'Passenger Reports', shortLabel: 'Reports', icon: MessageSquareWarning },
     ],
@@ -51,7 +55,7 @@ export const NAV_GROUPS: { label: string; items: Omit<NavItem, 'count' | 'countT
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/15 text-primary ring-1 ring-primary/35">
+      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#1c7c5c] text-primary-foreground shadow-[0_10px_24px_-12px_rgba(54,184,138,0.75)]">
         <span className="bm-logo-sweep" aria-hidden />
         <Radar className="relative size-[18px]" aria-hidden />
       </span>
@@ -59,7 +63,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         <span className="flex flex-col leading-none">
           <span className="text-[15px] font-semibold tracking-tight text-foreground">BusMind</span>
           <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.2em] text-muted-foreground">
-            Recovery Radar
+            Recovery Radar · Operator
           </span>
         </span>
       )}
@@ -67,19 +71,22 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarContent({
+  onNavigate,
+  reportCount = 0,
+}: {
+  onNavigate?: () => void
+  reportCount?: number
+}) {
   const { state, dispatch } = useBusMind()
   const metrics = computeMetrics(state)
   const pending = pendingRecommendations(state)
-  const newReports = state.reports.filter(
-    (report) => report.corridorId === state.corridorId && report.status === 'new',
-  ).length
   const corridorRuns = state.simulations.filter((run) => run.corridorId === state.corridorId).length
 
   const counts: Partial<Record<ViewId, { value: number; tone: NonNullable<NavItem['countTone']> }>> = {
     disruptions: { value: metrics.activeCount, tone: 'critical' },
     recommendations: { value: pending.length, tone: 'primary' },
-    reports: { value: newReports, tone: 'primary' },
+    reports: { value: reportCount, tone: 'primary' },
     simulation: { value: corridorRuns, tone: 'muted' },
   }
 
@@ -89,17 +96,17 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="flex h-full flex-col gap-6 px-3 py-5">
+    <div className="flex h-full flex-col gap-5 px-3 py-5">
       <button
         type="button"
         onClick={() => go('overview')}
         className="mx-1.5 flex items-center rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="BusMind home"
+        aria-label="BusMind operator console home"
       >
         <BrandMark />
       </button>
 
-      <nav aria-label="Primary" className="flex flex-1 flex-col gap-5">
+      <nav aria-label="Primary" className="scrollbar-thin flex flex-1 flex-col gap-4 overflow-y-auto">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             <p className="px-2.5 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/75">
@@ -117,9 +124,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={() => go(item.id)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         active
-                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                          ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-primary/20'
                           : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                       )}
                     >
@@ -155,24 +162,26 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <div className="mx-1 rounded-xl border border-sidebar-border bg-background/45 p-3">
+      <div className="glass-inset mx-1 rounded-2xl p-3.5">
         <div className="flex items-center gap-2">
           <span className="bm-live-dot text-success" aria-hidden />
-          <span className="text-xs font-medium text-foreground">Demo environment</span>
+          <span className="text-xs font-medium text-foreground">Shared with passenger portal</span>
         </div>
         <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-          Simulated Bengaluru corridor network. Not connected to live BMTC or Karnataka transit feeds.
+          Passenger reports land here live, and the status updates you publish appear in the rider&apos;s My Reports.
         </p>
-        <p className="mt-2 font-mono text-[10px] text-muted-foreground/80">Recovery model v2.4 · seed 2026.12</p>
+        <p className="mt-2 font-mono text-[10px] text-muted-foreground/80">
+          Simulated ops data · no live BMTC feed · v2.5
+        </p>
       </div>
     </div>
   )
 }
 
-export function DesktopSidebar() {
+export function DesktopSidebar({ reportCount = 0 }: { reportCount?: number }) {
   return (
-    <aside className="sticky top-0 hidden h-svh w-[284px] shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
-      <SidebarContent />
+    <aside className="glass-sidebar sticky top-0 hidden h-svh w-[284px] shrink-0 border-r border-sidebar-border lg:block">
+      <SidebarContent reportCount={reportCount} />
     </aside>
   )
 }

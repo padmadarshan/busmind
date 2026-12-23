@@ -23,6 +23,7 @@ export interface CorridorMetrics {
   pendingActions: number
   pendingActionPax: number
   atRiskStops: number
+  extraBuses: number
 }
 
 export function corridorDisruptions(state: BusMindState, corridorId: string = state.corridorId) {
@@ -70,7 +71,13 @@ export function waitPressure(disruptions: Disruption[]) {
 }
 
 export function stopCrowd(state: BusMindState, stop: Stop) {
-  return Math.min(100, Math.round(stop.crowd + (state.crowdBoost[stop.id] ?? 0)))
+  const corridor = CORRIDORS.find((item) => item.stops.some((candidate) => candidate.id === stop.id))
+  const extraBuses = corridor ? (state.allocation[corridor.id] ?? 0) : 0
+  return Math.max(8, Math.min(100, Math.round(stop.crowd + (state.crowdBoost[stop.id] ?? 0) - extraBuses * 3)))
+}
+
+export function allocationWaitRelief(state: BusMindState, corridorId: string) {
+  return (state.allocation[corridorId] ?? 0) * 0.85
 }
 
 export function computeMetrics(state: BusMindState, corridorId: string = state.corridorId): CorridorMetrics {
@@ -79,7 +86,8 @@ export function computeMetrics(state: BusMindState, corridorId: string = state.c
   const active = disruptions.filter((item) => item.status === 'active')
   const open = disruptions.filter((item) => item.status !== 'resolved')
   const pressure = waitPressure(active)
-  const avgWait = Math.round((corridor.baseWaitMin + pressure) * 10) / 10
+  const extraBuses = state.allocation[corridorId] ?? 0
+  const avgWait = Math.round(Math.max(corridor.baseWaitMin * 0.6, corridor.baseWaitMin + pressure - extraBuses * 0.85) * 10) / 10
   const pending = pendingRecommendations(state, corridorId)
   const stops = new Set(open.map((item) => item.stopId))
 
@@ -100,6 +108,7 @@ export function computeMetrics(state: BusMindState, corridorId: string = state.c
     pendingActions: pending.length,
     pendingActionPax: pending.reduce((total, item) => total + item.impactPassengers, 0),
     atRiskStops: stops.size,
+    extraBuses,
   }
 }
 
@@ -112,9 +121,10 @@ export interface WaitingPoint {
 export function buildWaitingSeries(state: BusMindState, corridorId: string = state.corridorId): WaitingPoint[] {
   const corridor = getCorridor(corridorId)
   const lift = waitPressure(corridorDisruptions(state, corridorId))
+  const relief = allocationWaitRelief(state, corridorId)
   return SERVICE_HOURS.map((hour, index) => {
     const scheduled = corridor.schedule[index]
-    const actual = Math.round((scheduled + lift * HOUR_WEIGHT[index]) * 10) / 10
+    const actual = Math.round(Math.max(scheduled * 0.72, scheduled + lift * HOUR_WEIGHT[index] - relief) * 10) / 10
     return {
       hour: `${String(hour).padStart(2, '0')}:00`,
       scheduled,
@@ -133,7 +143,8 @@ export function buildCrowdSeries(state: BusMindState, corridorId: string = state
   const averageCrowd = corridor.stops.reduce((total, stop) => total + stop.crowd, 0) / corridor.stops.length
   const lift = waitPressure(corridorDisruptions(state, corridorId))
   const boost = corridor.stops.reduce((total, stop) => total + (state.crowdBoost[stop.id] ?? 0), 0)
-  const runs = state.simulations.filter((run) => run.corridorId === corridorId).length
+  const runs = state.simulations.filter((run) => run.corridorId === corridorId && run.scenarioId !== 'extra-buses').length
+  const relief = (state.allocation[corridorId] ?? 0) * 3.2
   const scale = averageCrowd / 60
 
   return CROWD_SHAPE.map((base, index) => {
@@ -142,10 +153,11 @@ export function buildCrowdSeries(state: BusMindState, corridorId: string = state
       base * scale +
       lift * 0.8 * (0.55 + 0.45 * (index / (CROWD_SHAPE.length - 1))) +
       boost * 0.16 * tailFactor +
-      runs * 2.4 * tailFactor
+      runs * 2.4 * tailFactor -
+      relief
     return {
       time: formatClock(DEMO_CLOCK_MIN - 120 + index * 10),
-      crowd: Math.min(100, Math.round(value)),
+      crowd: Math.max(5, Math.min(100, Math.round(value))),
     }
   })
 }

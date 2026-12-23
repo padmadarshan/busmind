@@ -36,6 +36,13 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
     })
   }
 
+  function complete() {
+    dispatch({ type: 'COMPLETE_RECOMMENDATION', id: rec.id })
+    toast.success(`${rec.shortLabel} marked complete`, {
+      description: 'The linked incident is now resolved and residual exposure is cleared.',
+    })
+  }
+
   function dismiss() {
     dispatch({ type: 'DISMISS_RECOMMENDATION', id: rec.id })
     toast(`Plan dismissed — ${rec.shortLabel}`, {
@@ -46,7 +53,7 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
   return (
     <article
       className={cn(
-        'flex flex-col rounded-xl border border-border bg-card p-4 transition-colors duration-150 hover:border-primary/35 sm:p-5',
+        'flex flex-col rounded-xl glass p-4 transition-colors duration-150 hover:border-primary/35 sm:p-5',
         rec.status === 'accepted' && 'border-success/30',
         rec.status === 'dismissed' && 'opacity-70',
         className,
@@ -74,19 +81,19 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground text-pretty">{rec.rationale}</p>
 
       <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
-        <div className="bg-background/60 px-3 py-2.5">
+        <div className="glass-inset px-3 py-2.5">
           <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Passengers protected</dt>
           <dd className="mt-0.5 font-mono text-sm font-semibold tabular text-foreground">
             {formatNumber(rec.impactPassengers)}
           </dd>
         </div>
-        <div className="bg-background/60 px-3 py-2.5">
+        <div className="glass-inset px-3 py-2.5">
           <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Avg wait saved</dt>
           <dd className="mt-0.5 font-mono text-sm font-semibold tabular text-foreground">
             −{rec.waitSavedMin.toFixed(1)} min
           </dd>
         </div>
-        <div className="bg-background/60 px-3 py-2.5">
+        <div className="glass-inset px-3 py-2.5">
           <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Response ETA</dt>
           <dd className="mt-0.5 font-mono text-sm font-semibold tabular text-foreground">{rec.etaMin} min</dd>
         </div>
@@ -113,10 +120,18 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
             </Button>
           </div>
         ) : rec.status === 'accepted' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
-            <CheckCircle2 className="size-3.5" aria-hidden />
-            Applied at {rec.acceptedAt}
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
+              <CheckCircle2 className="size-3.5" aria-hidden />
+              {rec.completedAt ? `Completed ${rec.completedAt}` : `Applied at ${rec.acceptedAt}`}
+            </span>
+            {incident && incident.status !== 'resolved' ? (
+              <Button size="sm" variant="outline" onClick={complete}>
+                <CheckCircle2 aria-hidden />
+                Complete
+              </Button>
+            ) : null}
+          </div>
         ) : rec.status === 'dismissed' ? (
           <span className="text-[11px] text-muted-foreground">{rec.dismissedReason ?? 'Dismissed by operator'}</span>
         ) : (
@@ -134,7 +149,7 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
             </DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-lg border border-border bg-background/50 px-3.5 py-3">
+          <div className="rounded-lg border border-border glass-inset px-3.5 py-3">
             <p className="text-sm font-medium leading-snug text-foreground text-pretty">{rec.action}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               {rec.etaMin} min response time ·{' '}
@@ -147,23 +162,23 @@ export function RecommendationCard({ rec, className }: { rec: Recommendation; cl
           </div>
 
           <dl className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-border bg-card px-3 py-2.5">
+            <div className="rounded-lg glass px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Passengers protected</dt>
               <dd className="mt-0.5 font-mono text-base font-semibold tabular text-foreground">
                 {formatNumber(rec.impactPassengers)}
               </dd>
             </div>
-            <div className="rounded-lg border border-border bg-card px-3 py-2.5">
+            <div className="rounded-lg glass px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Avg wait saved</dt>
               <dd className="mt-0.5 font-mono text-base font-semibold tabular text-success">
                 −{rec.waitSavedMin.toFixed(1)} min
               </dd>
             </div>
-            <div className="rounded-lg border border-border bg-card px-3 py-2.5">
+            <div className="rounded-lg glass px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Model confidence</dt>
               <dd className="mt-0.5 font-mono text-base font-semibold tabular text-foreground">{rec.confidence}%</dd>
             </div>
-            <div className="rounded-lg border border-border bg-card px-3 py-2.5">
+            <div className="rounded-lg glass px-3 py-2.5">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Response ETA</dt>
               <dd className="mt-0.5 font-mono text-base font-semibold tabular text-foreground">{rec.etaMin} min</dd>
             </div>
