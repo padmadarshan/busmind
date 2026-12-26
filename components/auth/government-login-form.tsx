@@ -10,8 +10,6 @@ import { Label } from '@/components/ui/label'
 import { authErrorMessage } from '@/lib/auth/errors'
 import { createClient } from '@/lib/supabase/client'
 
-const DEMO_EMAIL = 'ops@busmindgov.in'
-const DEMO_PASSWORD = 'BusMind@2026!'
 
 export function GovernmentLoginForm({ denied }: { denied?: boolean }) {
   const router = useRouter()
@@ -69,12 +67,6 @@ export function GovernmentLoginForm({ denied }: { denied?: boolean }) {
     }
   }
 
-  function fillDemoCredentials() {
-    setEmail(DEMO_EMAIL)
-    setPassword(DEMO_PASSWORD)
-    setError('')
-  }
-
   return (
     <div>
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
@@ -130,32 +122,6 @@ export function GovernmentLoginForm({ denied }: { denied?: boolean }) {
           Sign in to operator console
         </Button>
       </form>
-
-      <div className="glass-inset mt-6 rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Demo access</p>
-          <span className="rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-primary">
-            Hackathon build
-          </span>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          A seeded operator account is provided for this demonstration. Replace it with provisioned government accounts
-          before any real deployment.
-        </p>
-        <dl className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-          <div className="glass-inset rounded-lg px-3 py-2">
-            <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Email</dt>
-            <dd className="mt-0.5 font-mono text-foreground">{DEMO_EMAIL}</dd>
-          </div>
-          <div className="glass-inset rounded-lg px-3 py-2">
-            <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Password</dt>
-            <dd className="mt-0.5 font-mono text-foreground">{DEMO_PASSWORD}</dd>
-          </div>
-        </dl>
-        <Button type="button" variant="outline" size="sm" className="mt-3" onClick={fillDemoCredentials}>
-          Fill demo operator credentials
-        </Button>
-      </div>
 
       <p className="mt-5 text-center text-xs text-muted-foreground">
         Looking for the passenger portal?{' '}
