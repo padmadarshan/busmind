@@ -12,7 +12,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { recommendationsForDisruption } from '@/lib/busmind/analytics'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Recommendation } from '@/lib/busmind/types'
 import { clockAgo, formatNumber, relativeTime } from '@/lib/busmind/utils'
@@ -24,6 +24,7 @@ import {
 } from './shared'
 
 export function IncidentSheet() {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const incident = state.selectedIncidentId
     ? state.disruptions.find((item) => item.id === state.selectedIncidentId) ?? null

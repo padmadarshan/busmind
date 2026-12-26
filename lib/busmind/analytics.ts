@@ -1,10 +1,9 @@
 import {
-  CORRIDORS,
   CROWD_SHAPE,
   HOUR_WEIGHT,
   SERVICE_HOURS,
-  getCorridor,
 } from './data'
+import { findCorridor } from './network'
 import type { BusMindState, Disruption, Recommendation, RiskLevel, Stop } from './types'
 import { DEMO_CLOCK_MIN, RISK_META, formatClock } from './utils'
 
@@ -71,7 +70,7 @@ export function waitPressure(disruptions: Disruption[]) {
 }
 
 export function stopCrowd(state: BusMindState, stop: Stop) {
-  const corridor = CORRIDORS.find((item) => item.stops.some((candidate) => candidate.id === stop.id))
+  const corridor = state.corridors.find((item) => item.stops.some((candidate) => candidate.id === stop.id))
   const extraBuses = corridor ? (state.allocation[corridor.id] ?? 0) : 0
   return Math.max(8, Math.min(100, Math.round(stop.crowd + (state.crowdBoost[stop.id] ?? 0) - extraBuses * 3)))
 }
@@ -81,7 +80,7 @@ export function allocationWaitRelief(state: BusMindState, corridorId: string) {
 }
 
 export function computeMetrics(state: BusMindState, corridorId: string = state.corridorId): CorridorMetrics {
-  const corridor = getCorridor(corridorId)
+  const corridor = findCorridor(state.corridors, corridorId)
   const disruptions = corridorDisruptions(state, corridorId)
   const active = disruptions.filter((item) => item.status === 'active')
   const open = disruptions.filter((item) => item.status !== 'resolved')
@@ -119,7 +118,7 @@ export interface WaitingPoint {
 }
 
 export function buildWaitingSeries(state: BusMindState, corridorId: string = state.corridorId): WaitingPoint[] {
-  const corridor = getCorridor(corridorId)
+  const corridor = findCorridor(state.corridors, corridorId)
   const lift = waitPressure(corridorDisruptions(state, corridorId))
   const relief = allocationWaitRelief(state, corridorId)
   return SERVICE_HOURS.map((hour, index) => {
@@ -139,7 +138,7 @@ export interface CrowdPoint {
 }
 
 export function buildCrowdSeries(state: BusMindState, corridorId: string = state.corridorId): CrowdPoint[] {
-  const corridor = getCorridor(corridorId)
+  const corridor = findCorridor(state.corridors, corridorId)
   const averageCrowd = corridor.stops.reduce((total, stop) => total + stop.crowd, 0) / corridor.stops.length
   const lift = waitPressure(corridorDisruptions(state, corridorId))
   const boost = corridor.stops.reduce((total, stop) => total + (state.crowdBoost[stop.id] ?? 0), 0)
@@ -173,7 +172,7 @@ export interface CorridorLoadPoint {
 }
 
 export function buildDisruptionsByCorridor(state: BusMindState): CorridorLoadPoint[] {
-  return CORRIDORS.map((corridor) => {
+  return state.corridors.map((corridor) => {
     const open = state.disruptions.filter((item) => item.corridorId === corridor.id && item.status !== 'resolved')
     const point: CorridorLoadPoint = {
       code: corridor.code,

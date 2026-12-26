@@ -24,7 +24,7 @@ import {
   computeMetrics,
   stopCrowd,
 } from '@/lib/busmind/analytics'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_ORDER, formatNumber } from '@/lib/busmind/utils'
 import { cn } from '@/lib/utils'
@@ -32,6 +32,7 @@ import { AXIS_TICK, ChartTooltip, GRID_STROKE, LegendDot } from './charts'
 import { PageHeader, Panel, SimulatedBadge } from './shared'
 
 export function AnalyticsView() {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const metrics = computeMetrics(state)

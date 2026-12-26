@@ -16,7 +16,7 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { PassengerReport, ReportStatus, ReportType } from '@/lib/busmind/types'
 import { REPORT_TYPE_META, formatNumber, relativeTime } from '@/lib/busmind/utils'
@@ -49,6 +49,7 @@ const TYPE_ICONS: Record<ReportType, typeof Users> = {
 }
 
 export function ReportsView() {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const corridorReports = useMemo(

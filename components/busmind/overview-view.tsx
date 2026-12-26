@@ -23,7 +23,7 @@ import {
   pendingRecommendations,
   stopCrowd,
 } from '@/lib/busmind/analytics'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_ORDER, RISK_META, busStatusMeta, crowdTone, formatNumber } from '@/lib/busmind/utils'
 import { cn } from '@/lib/utils'
@@ -81,6 +81,7 @@ export function OverviewView({
   reportedIssues?: number
   onOpenReports?: () => void
 }) {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const metrics = computeMetrics(state)
@@ -254,7 +255,7 @@ export function OverviewView({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Panel
-          title="Live corridor map"
+          title="Simulated corridor map"
           description={`${corridor.stops.length} stops · ${corridor.routes.length} routes · ${buses.length} buses tracked`}
           className="lg:col-span-8"
           bodyClassName="p-2 sm:p-2.5"

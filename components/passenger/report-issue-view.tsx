@@ -21,7 +21,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { SessionProfile } from '@/lib/auth/profile'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { ISSUE_TYPE_META, reportReference, type IssueType } from '@/lib/reports/types'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
@@ -47,6 +47,7 @@ export function ReportIssueView({
   onSubmitted: () => Promise<void> | void
   onViewReports: () => void
 }) {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const initialCorridor = getCorridor(defaultCorridorId)
   const [issueType, setIssueType] = useState<IssueType | null>(null)
   const [corridorId, setCorridorId] = useState(initialCorridor.id)

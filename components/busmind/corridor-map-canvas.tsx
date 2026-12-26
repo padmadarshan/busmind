@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect, useMemo } from 'react'
 import { Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { stopCrowd } from '@/lib/busmind/analytics'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Bus, Disruption } from '@/lib/busmind/types'
@@ -19,7 +19,7 @@ const ALERT_SVG =
 function busIcon(bus: Bus) {
   return L.divIcon({
     className: 'bm-div-icon',
-    html: `<div class="bm-bus" data-status="${bus.status}">${BUS_SVG}<span>${bus.route}</span></div>`,
+    html: `<div class="bm-bus" data-status="${bus.status}">${BUS_SVG}<span>${bus.route.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)}</span></div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   })
@@ -49,6 +49,7 @@ function MapFocus({ corridorId, path }: { corridorId: string; path: [number, num
 }
 
 export function CorridorMapCanvas({ corridorId }: { corridorId: string }) {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(corridorId)
   const { settings } = state

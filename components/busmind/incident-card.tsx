@@ -4,7 +4,7 @@ import { ArrowUpRight, Clock, MapPin, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Disruption } from '@/lib/busmind/types'
 import { clockAgo, formatNumber } from '@/lib/busmind/utils'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { IncidentStatusBadge, RiskBadge, RouteChip } from './shared'
 
 export function IncidentCard({
@@ -18,6 +18,7 @@ export function IncidentCard({
   className?: string
   dense?: boolean
 }) {
+  const { getCorridor } = useNetwork()
   const stop = getCorridor(incident.corridorId).stops.find((item) => item.id === incident.stopId)
   const isResolved = incident.status === 'resolved'
 

@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import type { SessionProfile } from '@/lib/auth/profile'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import { RISK_META } from '@/lib/busmind/utils'
 import { createClient } from '@/lib/supabase/client'
@@ -37,6 +37,7 @@ import { BrandMark, SidebarContent } from './sidebar'
 import { RiskBadge, RouteChip } from './shared'
 
 export function CorridorSelect({ className }: { className?: string }) {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
 
@@ -83,6 +84,7 @@ export function CorridorSelect({ className }: { className?: string }) {
 }
 
 function SearchBox({ className }: { className?: string }) {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)

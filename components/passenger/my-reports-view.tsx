@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { SessionProfile } from '@/lib/auth/profile'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import {
   ISSUE_TYPE_META,
   REPORT_STATUS_META,
@@ -49,6 +49,7 @@ export function MyReportsView({
   onRefresh: () => Promise<unknown> | void
   onGoReport: () => void
 }) {
+  const { getCorridor } = useNetwork()
   if (!profile) {
     return (
       <div className="mx-auto grid w-full max-w-4xl gap-4 lg:grid-cols-2">

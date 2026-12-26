@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { getCorridor, seedBuses } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { crowdTone, interpolatePath } from '@/lib/busmind/utils'
 
 const BUS_SVG =
@@ -13,7 +13,7 @@ const BUS_SVG =
 function busIcon(route: string) {
   return L.divIcon({
     className: 'bm-div-icon',
-    html: `<div class="bm-bus">${BUS_SVG}<span>${route}</span></div>`,
+    html: `<div class="bm-bus">${BUS_SVG}<span>${route.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)}</span></div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   })
@@ -41,10 +41,11 @@ export function PassengerMapCanvas({
   highlightedStopId?: string | null
   onSelectStop?: (stopId: string) => void
 }) {
+  const { getCorridor, snapshot } = useNetwork()
   const corridor = getCorridor(corridorId)
   const buses = useMemo(
-    () => seedBuses().filter((bus) => bus.corridorId === corridor.id && bus.status !== 'unavailable'),
-    [corridor.id],
+    () => snapshot.buses.filter((bus) => bus.corridorId === corridor.id && bus.status !== 'unavailable'),
+    [corridor.id, snapshot],
   )
 
   const center = useMemo<[number, number]>(() => {

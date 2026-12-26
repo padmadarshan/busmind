@@ -19,8 +19,10 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { computeMetrics, stopCrowd } from '@/lib/busmind/analytics'
-import { SCENARIOS, getCorridor } from '@/lib/busmind/data'
-import { createInitialState, useBusMind } from '@/lib/busmind/store'
+import { SCENARIOS } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
+import { useBusMind } from '@/lib/busmind/store'
+import { createInitialState } from '@/lib/busmind/reducer'
 import type { Recommendation, ScenarioId } from '@/lib/busmind/types'
 import { formatNumber } from '@/lib/busmind/utils'
 import { cn } from '@/lib/utils'
@@ -42,10 +44,11 @@ function deltaLabel(current: number, baseline: number, digits = 0) {
 }
 
 export function SimulationView() {
+  const { getCorridor, snapshot } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const metrics = computeMetrics(state)
-  const baseline = useMemo(() => computeMetrics(createInitialState(), state.corridorId), [state.corridorId])
+  const baseline = useMemo(() => computeMetrics(createInitialState(snapshot), state.corridorId), [state.corridorId, snapshot])
   const runs = state.simulations.filter((run) => run.corridorId === corridor.id)
   const [allocBuses, setAllocBuses] = useState(1)
   const existingAllocation = state.allocation[corridor.id] ?? 0

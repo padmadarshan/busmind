@@ -6,7 +6,6 @@ import {
   BusFront,
   Clock,
   FlaskConical,
-  Footprints,
   MapPin,
   Search,
   TriangleAlert,
@@ -14,7 +13,7 @@ import {
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import {
   PASSENGER_DEMO_CLOCK,
   nearbyStops,
@@ -29,7 +28,6 @@ import { cn } from '@/lib/utils'
 import { PassengerMap } from './passenger-map'
 import type { PassengerView } from './passenger-shell'
 
-const QUICK_SEARCHES = ['401-AK', 'Yelahanka', 'Jakkur']
 
 export function HomeView({
   displayName,
@@ -46,21 +44,23 @@ export function HomeView({
   onOpenRoute: (route: string, corridorId?: string) => void
   onNavigate: (view: PassengerView) => void
 }) {
+  const { getCorridor, snapshot } = useNetwork()
   const [query, setQuery] = useState('')
   const corridor = getCorridor(corridorId)
+  const quickSearches = [...corridor.routes.slice(0, 2), corridor.stops[0].name]
 
   const routes = useMemo(
     () =>
       corridor.routes.map((route, index) => ({
         route,
         index,
-        headway: routeHeadway(route),
-        arrivals: routeArrivals(corridor, route),
+        headway: routeHeadway(snapshot, route),
+        arrivals: routeArrivals(snapshot, corridor, route),
       })),
     [corridor],
   )
-  const nearby = useMemo(() => nearbyStops(corridor, 4), [corridor])
-  const alerts = useMemo(() => passengerAlerts(corridorId).slice(0, 3), [corridorId])
+  const nearby = useMemo(() => nearbyStops(snapshot, corridor, 4), [corridor, snapshot])
+  const alerts = useMemo(() => passengerAlerts(snapshot, corridorId).slice(0, 3), [corridorId, snapshot])
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,10 +76,10 @@ export function HomeView({
         />
         <div className="relative">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-            Tuesday · {PASSENGER_DEMO_CLOCK} · {corridor.code} {corridor.shortName}
+            Demo snapshot · {PASSENGER_DEMO_CLOCK} · {corridor.code} {corridor.shortName}
           </p>
           <h1 className="mt-2 text-[26px] leading-tight font-semibold tracking-tight text-foreground text-balance sm:text-[34px]">
-            Good afternoon, {displayName}.
+            Welcome, {displayName}.
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
             {isGuest
@@ -93,7 +93,7 @@ export function HomeView({
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Try “401-AK”, “Yelahanka” or “Jakkur”"
+                placeholder={`Try ${corridor.routes[0]} or ${corridor.stops[0].name}`}
                 aria-label="Search bus number, route or destination"
                 className="h-12 border-0 bg-transparent px-0 text-[15px] shadow-none focus-visible:ring-0"
               />
@@ -108,7 +108,7 @@ export function HomeView({
             <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
               Popular right now
             </span>
-            {QUICK_SEARCHES.map((item) => (
+            {quickSearches.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -216,9 +216,9 @@ export function HomeView({
 
         <section className="glass rounded-[24px] p-5 sm:p-6 lg:col-span-4" aria-labelledby="nearby-heading">
           <h2 id="nearby-heading" className="text-lg font-semibold tracking-tight text-foreground">
-            Nearby bus stops
+            Corridor bus stops
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">Closest stops to your location</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">First stops in corridor order</p>
 
           <ul className="mt-4 flex flex-col gap-2.5">
             {nearby.map((item) => (
@@ -235,13 +235,8 @@ export function HomeView({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-semibold text-foreground">{item.stop.name}</span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{item.distanceKm} km</span>
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Footprints className="size-3" aria-hidden />
-                        {item.walkMin} min walk
-                      </span>
                       <span className={cn('inline-flex items-center gap-1 font-medium', item.crowdToneText)}>
                         <span className={cn('size-1.5 rounded-full', item.crowdToneBar)} aria-hidden />
                         {item.crowdLabel} · {item.crowd}%

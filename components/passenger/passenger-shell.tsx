@@ -30,7 +30,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { BrandLogo } from '@/components/shared/brand'
 import type { SessionProfile } from '@/lib/auth/profile'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { REPORT_COLUMNS, type PassengerReportRow } from '@/lib/reports/types'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
@@ -65,6 +65,7 @@ function initials(name: string) {
 }
 
 function CorridorPicker({ corridorId, onChange }: { corridorId: string; onChange: (id: string) => void }) {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const corridor = getCorridor(corridorId)
   return (
     <Select
@@ -113,6 +114,7 @@ export function PassengerShell({
   profile: SessionProfile | null
   initialReports: PassengerReportRow[]
 }) {
+  const { CORRIDORS } = useNetwork()
   const router = useRouter()
   const [view, setView] = useState<PassengerView>('home')
   const [corridorId, setCorridorId] = useState(CORRIDORS[0].id)
@@ -136,7 +138,7 @@ export function PassengerShell({
       if (error) throw error
       return (data ?? []) as PassengerReportRow[]
     },
-    { fallbackData: initialReports, revalidateOnFocus: true },
+    { fallbackData: initialReports, refreshInterval: 20000, revalidateOnFocus: true },
   )
 
   const displayName = profile?.displayName || profile?.email?.split('@')[0] || 'traveller'

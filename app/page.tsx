@@ -16,11 +16,7 @@ import {
 } from 'lucide-react'
 import { BrandLogo } from '@/components/shared/brand'
 import { getSessionProfile } from '@/lib/auth/profile'
-import { CORRIDORS, seedBuses } from '@/lib/busmind/data'
-
-const stops = CORRIDORS.reduce((total, corridor) => total + corridor.stops.length, 0)
-const routes = CORRIDORS.reduce((total, corridor) => total + corridor.routes.length, 0)
-const buses = seedBuses().length
+import { loadNetwork } from '@/lib/busmind/network-server'
 
 const passengerFeatures = [
   'Live-style arrivals with occupancy for every route',
@@ -59,6 +55,11 @@ const syncSteps = [
 
 export default async function LandingPage() {
   const profile = await getSessionProfile()
+  const network = await loadNetwork()
+  const CORRIDORS = network?.corridors ?? []
+  const stops = network ? CORRIDORS.reduce((n, c) => n + c.stops.length, 0) : null
+  const routes = network ? CORRIDORS.reduce((n, c) => n + c.routes.length, 0) : null
+  const buses = network?.buses.length ?? null
   const dashboardHref = profile?.role === 'government' ? '/government' : '/passenger'
   const dashboardLabel = profile?.role === 'government' ? 'Open operator console' : 'Open passenger dashboard'
 
@@ -159,7 +160,7 @@ export default async function LandingPage() {
 
             <dl className="mt-9 grid max-w-lg grid-cols-3 gap-3">
               {[
-                { label: 'Corridors', value: CORRIDORS.length },
+                { label: 'Corridors', value: network ? CORRIDORS.length : null },
                 { label: 'Stops mapped', value: stops },
                 { label: 'Buses tracked', value: buses },
               ].map((item) => (
@@ -167,7 +168,7 @@ export default async function LandingPage() {
                   <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     {item.label}
                   </dt>
-                  <dd className="mt-1 font-mono text-2xl font-semibold tabular text-foreground">{item.value}</dd>
+                  <dd className="mt-1 font-mono text-2xl font-semibold tabular text-foreground">{item.value ?? 'Unavailable'}</dd>
                 </div>
               ))}
             </dl>

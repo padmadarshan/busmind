@@ -1,3 +1,6 @@
+import { loadNetwork } from '@/lib/busmind/network-server'
+import { NetworkProvider } from '@/lib/busmind/network-context'
+import { NetworkUnavailable } from '@/components/shared/network-unavailable'
 import type { Metadata } from 'next'
 import { PassengerShell } from '@/components/passenger/passenger-shell'
 import { getSessionProfile } from '@/lib/auth/profile'
@@ -25,5 +28,7 @@ export default async function PassengerPage() {
     initialReports = (data as PassengerReportRow[] | null) ?? []
   }
 
-  return <PassengerShell profile={profile} initialReports={initialReports} />
+  const snapshot = await loadNetwork()
+  if (!snapshot) return <NetworkUnavailable />
+  return <NetworkProvider snapshot={snapshot}><PassengerShell profile={profile} initialReports={initialReports} /></NetworkProvider>
 }

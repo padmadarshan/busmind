@@ -4,7 +4,7 @@ import { BellRing, Database, Layers, RotateCcw, ShieldCheck, SlidersHorizontal }
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Settings } from '@/lib/busmind/types'
 import { EmailOutboxPanel } from './email-outbox-panel'
@@ -38,6 +38,7 @@ function ToggleRow({
 }
 
 export function SettingsView() {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const { settings } = state
@@ -158,18 +159,18 @@ export function SettingsView() {
             <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Data source</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">BMTC GTFS + simulated operations</dd>
-              <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">seed 2026.12 · fixed values</dd>
+              <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">Database-backed demo baseline</dd>
             </div>
             <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Network model</dt>
               <dd className="mt-1 text-xs font-medium text-foreground">
                 {CORRIDORS.length} corridors · {totalStops} stops
               </dd>
-              <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">{totalRoutes} routes · 3 interchanges</dd>
+              <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">{totalRoutes} demo routes</dd>
             </div>
             <div className="glass-inset px-3.5 py-3">
               <dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Recovery model</dt>
-              <dd className="mt-1 text-xs font-medium text-foreground">Recovery Radar v2.4</dd>
+              <dd className="mt-1 text-xs font-medium text-foreground">Recovery Radar</dd>
               <dd className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">rules + weighted scoring</dd>
             </div>
             <div className="glass-inset px-3.5 py-3">
@@ -185,8 +186,7 @@ export function SettingsView() {
 
           <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
             BusMind is not connected to any live BMTC or Karnataka State Transport feed. Stop names, coordinates and route
-            codes come from the BMTC GTFS demo dataset stored in Supabase; every incident, passenger estimate, bus
-            position, rider report and recommended action is simulated by the deterministic rules in the Simulation Lab. Changing the corridor selector in the top bar changes
+            codes come from the BMTC GTFS demo dataset stored in Supabase; incidents, passenger estimates, bus positions and recovery suggestions use simulated data. Real passenger submissions are stored separately. Changing the corridor selector in the top bar changes
             which corridor the simulation runs against.
           </p>
 

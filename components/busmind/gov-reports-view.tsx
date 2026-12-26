@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import {
   ISSUE_TYPE_META,
   REPORT_COLUMNS,
@@ -64,6 +64,7 @@ export function GovReportsView({
   refreshing: boolean
   onRefresh: () => Promise<unknown> | void
 }) {
+  const { getCorridor } = useNetwork()
   const [tab, setTab] = useState<InboxTab>('inbox')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [query, setQuery] = useState('')

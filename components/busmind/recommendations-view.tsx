@@ -8,7 +8,7 @@ import {
   computeMetrics,
   pendingRecommendations,
 } from '@/lib/busmind/analytics'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { RecommendationStatus } from '@/lib/busmind/types'
 import { formatNumber } from '@/lib/busmind/utils'
@@ -26,6 +26,7 @@ const FILTER_LABELS: Record<QueueFilter, string> = {
 }
 
 export function RecommendationsView() {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const metrics = computeMetrics(state)

@@ -86,7 +86,7 @@ function Shell({
           <footer className="border-t border-border/60 px-4 py-4 sm:px-6 lg:px-8">
             <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
               <span>BusMind Recovery Radar · operator console for simulated Bengaluru corridors</span>
-              <span className="font-mono">Operating data simulated · passenger reports stored securely</span>
+              <span className="font-mono">Simulated changes apply in this session only · passenger reports stored securely</span>
             </div>
           </footer>
         </div>

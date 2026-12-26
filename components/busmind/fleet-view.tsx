@@ -3,7 +3,7 @@
 import { BusFront, CircleCheck, Search, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Input } from '@/components/ui/input'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Bus } from '@/lib/busmind/types'
 import { busStatusMeta } from '@/lib/busmind/utils'
@@ -33,6 +33,7 @@ function occupancyTone(occupancy: number, status: Bus['status']) {
 }
 
 export function FleetView() {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const [query, setQuery] = useState('')

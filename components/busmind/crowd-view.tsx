@@ -3,7 +3,7 @@
 import { ArrowUpRight, Gauge, TriangleAlert, Users } from 'lucide-react'
 import { useMemo } from 'react'
 import { stopCrowd } from '@/lib/busmind/analytics'
-import { CORRIDORS, getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Corridor, Disruption, Stop } from '@/lib/busmind/types'
 import { formatNumber } from '@/lib/busmind/utils'
@@ -38,6 +38,7 @@ function LevelBadge({ crowd }: { crowd: number }) {
 }
 
 export function CrowdView() {
+  const { CORRIDORS, getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
 

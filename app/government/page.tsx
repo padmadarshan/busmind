@@ -1,3 +1,6 @@
+import { loadNetwork } from '@/lib/busmind/network-server'
+import { NetworkProvider } from '@/lib/busmind/network-context'
+import { NetworkUnavailable } from '@/components/shared/network-unavailable'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { BusMindApp } from '@/components/busmind/app-shell'
@@ -26,5 +29,7 @@ export default async function GovernmentPage() {
 
   const initialReports = (data as PassengerReportRow[] | null) ?? []
 
-  return <BusMindApp profile={profile} initialReports={initialReports} />
+  const snapshot = await loadNetwork()
+  if (!snapshot) return <NetworkUnavailable />
+  return <NetworkProvider snapshot={snapshot}><BusMindApp profile={profile} initialReports={initialReports} /></NetworkProvider>
 }

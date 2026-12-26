@@ -12,10 +12,9 @@ import {
   routeHeadway,
   searchRouteRecords,
 } from '@/lib/passenger/data'
-import { DATASET_INFO } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { cn } from '@/lib/utils'
 
-const SUGGESTIONS = ['401-AK', 'Yelahanka', 'Peenya', 'Jakkur', 'Yeshwanthpur']
 
 export function FindBusesView({
   initialQuery,
@@ -26,17 +25,20 @@ export function FindBusesView({
   corridorId: string
   onOpenRoute: (route: string, corridorId?: string) => void
 }) {
+  const { snapshot, getCorridor } = useNetwork()
+  const corridor = getCorridor(corridorId)
+  const suggestions = [...corridor.routes, ...corridor.stops.slice(0, 2).map(stop => stop.name)]
   const [query, setQuery] = useState(initialQuery)
 
-  const totalRoutes = useMemo(() => buildRouteRecords().length, [])
+  const totalRoutes = useMemo(() => buildRouteRecords(snapshot).length, [snapshot])
   const results = useMemo(() => {
-    const records = searchRouteRecords(query)
+    const records = searchRouteRecords(snapshot, query)
     return [...records].sort((a, b) => {
       const aHome = a.corridor.id === corridorId ? 0 : 1
       const bHome = b.corridor.id === corridorId ? 0 : 1
       return aHome - bHome
     })
-  }, [corridorId, query])
+  }, [corridorId, query, snapshot])
 
   const trimmed = query.trim()
   const directoryQuery = trimmed.length >= 2 ? trimmed : ''
@@ -85,7 +87,7 @@ export function FindBusesView({
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Bus number, route or destination (e.g. 401-AK, Yelahanka, Jakkur)"
+              placeholder={`Bus number, route or destination (e.g. ${corridor.routes[0]})`}
               aria-label="Search by bus number, route or destination"
               className="h-12 border-0 bg-transparent px-0 text-[15px] shadow-none focus-visible:ring-0"
             />
@@ -108,7 +110,7 @@ export function FindBusesView({
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Try</span>
-          {SUGGESTIONS.map((item) => (
+          {suggestions.map((item) => (
             <button
               key={item}
               type="button"
@@ -168,7 +170,7 @@ export function FindBusesView({
                       {record.from} <span className="text-muted-foreground">→</span> {record.to}
                     </h2>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {record.stops.length} stops · every ~{routeHeadway(record.route)} min
+                      {record.stops.length} stops · every ~{routeHeadway(snapshot, record.route)} min
                     </p>
                   </div>
                   {next ? (
@@ -267,10 +269,10 @@ export function FindBusesView({
             {trimmed ? `No buses match “${trimmed}”` : 'No buses to show'}
           </h2>
           <p className="mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
-            Try a bus number like 401-AK, a stop name like Yelahanka, or a destination such as Jakkur or Yeshwanthpur.
+            Try a bus number, a stop name or a destination.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {SUGGESTIONS.map((item) => (
+            {suggestions.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -301,7 +303,7 @@ export function FindBusesView({
             </div>
             <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-primary/15 bg-white/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
               <Database className="size-3" aria-hidden />
-              {DATASET_INFO.totalStops.toLocaleString('en-IN')} stops · {DATASET_INFO.totalRoutes.toLocaleString('en-IN')} routes
+              {snapshot.dataset.totalStops.toLocaleString('en-IN')} stops · {snapshot.dataset.totalRoutes.toLocaleString('en-IN')} routes
             </span>
           </div>
 

@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Recommendation } from '@/lib/busmind/types'
 import { formatNumber } from '@/lib/busmind/utils'
@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { FeasibilityBadge, RouteChip } from './shared'
 
 export function RecommendationCard({ rec, className }: { rec: Recommendation; className?: string }) {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const [previewOpen, setPreviewOpen] = useState(false)
 

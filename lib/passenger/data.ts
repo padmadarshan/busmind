@@ -1,23 +1,11 @@
-import { CORRIDORS, getCorridor, seedBuses, seedDisruptions } from '@/lib/busmind/data'
+import { findCorridor, type NetworkSnapshot } from '@/lib/busmind/network'
 import type { Bus, Corridor, RiskLevel, Stop } from '@/lib/busmind/types'
 import { clockAgo, crowdTone } from '@/lib/busmind/utils'
 
 export const PASSENGER_DEMO_CLOCK = '15:10 IST'
 
-const ROUTE_HEADWAY: Record<string, number> = {
-  '401-BJ': 15,
-  '401-AK': 12,
-  '289-A': 20,
-  '280': 10,
-  '281': 14,
-  '280-K': 15,
-  '250': 12,
-  '250-AC': 12,
-  '250-A': 18,
-}
-
-export function routeHeadway(route: string) {
-  return ROUTE_HEADWAY[route] ?? 15
+export function routeHeadway(snapshot: NetworkSnapshot, route: string) {
+  return snapshot.headways[route] ?? 15
 }
 
 export type OccupancyTone = 'low' | 'medium' | 'high'
@@ -63,8 +51,8 @@ export function busEtaMin(bus: Bus) {
   return Math.max(2, Math.round((1 - bus.progress) * 24 + (bus.status === 'delayed' ? 6 : 0)))
 }
 
-export function routeArrivals(corridor: Corridor, route: string): Arrival[] {
-  return seedBuses()
+export function routeArrivals(snapshot: NetworkSnapshot, corridor: Corridor, route: string): Arrival[] {
+  return snapshot.buses
     .filter((bus) => bus.corridorId === corridor.id && bus.route === route && bus.status !== 'unavailable')
     .map((bus) => ({ bus, etaMin: busEtaMin(bus), occupancy: bus.occupancy }))
     .sort((a, b) => a.etaMin - b.etaMin)
@@ -83,13 +71,13 @@ export interface RouteRecord {
 }
 
 function corridorTermini(corridor: Corridor) {
-  const parts = corridor.name.split('→').map((part) => part.trim())
+  const parts = corridor.name.split(/\s*(?:\u2192|\u001a)\s*/).map((part) => part.trim())
   return { from: parts[0] ?? corridor.name, to: parts[parts.length - 1] ?? corridor.name }
 }
 
-export function buildRouteRecords(): RouteRecord[] {
-  const buses = seedBuses()
-  return CORRIDORS.flatMap((corridor) => {
+export function buildRouteRecords(snapshot: NetworkSnapshot): RouteRecord[] {
+  const buses = snapshot.buses
+  return snapshot.corridors.flatMap((corridor) => {
     const termini = corridorTermini(corridor)
     return corridor.routes.map((route) => ({
       id: `${corridor.id}:${route}`,
@@ -99,17 +87,17 @@ export function buildRouteRecords(): RouteRecord[] {
       to: termini.to,
       stops: corridor.stops,
       buses: buses.filter((bus) => bus.corridorId === corridor.id && bus.route === route),
-      arrivals: routeArrivals(corridor, route),
+      arrivals: routeArrivals(snapshot, corridor, route),
       alternatives: corridor.routes
         .filter((other) => other !== route)
-        .map((other) => ({ route: other, headwayMin: routeHeadway(other) })),
+        .map((other) => ({ route: other, headwayMin: routeHeadway(snapshot, other) })),
     }))
   })
 }
 
-export function searchRouteRecords(query: string): RouteRecord[] {
+export function searchRouteRecords(snapshot: NetworkSnapshot, query: string): RouteRecord[] {
   const needle = query.trim().toLowerCase()
-  const records = buildRouteRecords()
+  const records = buildRouteRecords(snapshot)
   if (!needle) return records
   return records.filter((record) => {
     const haystack = [
@@ -119,6 +107,7 @@ export function searchRouteRecords(query: string): RouteRecord[] {
       record.corridor.shortName,
       record.from,
       record.to,
+      ...record.buses.map(bus => bus.label),
       ...record.stops.map((stop) => `${stop.name} ${stop.landmark ?? ''}`),
     ]
       .join(' ')
@@ -137,9 +126,9 @@ export interface PassengerAlert {
   at: string
 }
 
-export function passengerAlerts(corridorId: string): PassengerAlert[] {
-  const corridor = getCorridor(corridorId)
-  return seedDisruptions()
+export function passengerAlerts(snapshot: NetworkSnapshot, corridorId: string): PassengerAlert[] {
+  const corridor = findCorridor(snapshot.corridors, corridorId)
+  return snapshot.disruptions
     .filter((item) => item.corridorId === corridorId && item.status !== 'resolved')
     .map((item) => ({
       id: item.id,
@@ -163,8 +152,6 @@ function riskWeight(risk: RiskLevel) {
 export interface NearbyStop {
   stop: Stop
   stopIndex: number
-  distanceKm: number
-  walkMin: number
   crowd: number
   crowdLabel: string
   crowdToneText: string
@@ -173,12 +160,11 @@ export interface NearbyStop {
   nextEtaMin: number | null
 }
 
-export function nearbyStops(corridor: Corridor, limit = 4): NearbyStop[] {
-  const buses = seedBuses()
+export function nearbyStops(snapshot: NetworkSnapshot, corridor: Corridor, limit = 4): NearbyStop[] {
+  const buses = snapshot.buses
   const totalStops = corridor.stops.length
 
   return corridor.stops.slice(0, limit).map((stop, index) => {
-    const distanceKm = Math.round((0.3 + index * 0.35) * 10) / 10
     const crowd = stop.crowd
     const tone = crowdTone(crowd)
     const stopProgress = totalStops > 1 ? index / (totalStops - 1) : 0
@@ -200,8 +186,6 @@ export function nearbyStops(corridor: Corridor, limit = 4): NearbyStop[] {
     return {
       stop,
       stopIndex: index,
-      distanceKm,
-      walkMin: Math.max(2, Math.round(distanceKm * 12)),
       crowd,
       crowdLabel: crowd >= 80 ? 'High crowd' : crowd >= 60 ? 'Medium crowd' : 'Low crowd',
       crowdToneText: tone.text,

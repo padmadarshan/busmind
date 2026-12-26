@@ -3,7 +3,7 @@
 import { ArrowRight, BusFront, Clock, FlaskConical, MapPin, Route as RouteIcon, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { crowdTone } from '@/lib/busmind/utils'
 import {
   buildRouteRecords,
@@ -22,13 +22,14 @@ export function RoutesStopsView({
   initialRoute: string | null
   onOpenFind: (query: string) => void
 }) {
+  const { getCorridor, snapshot } = useNetwork()
   const corridor = getCorridor(corridorId)
   const [selected, setSelected] = useState<string>(
     initialRoute && corridor.routes.includes(initialRoute) ? initialRoute : corridor.routes[0],
   )
 
   const activeRoute = corridor.routes.includes(selected) ? selected : corridor.routes[0]
-  const records = useMemo(() => buildRouteRecords().filter((item) => item.corridor.id === corridor.id), [corridor.id])
+  const records = useMemo(() => buildRouteRecords(snapshot).filter((item) => item.corridor.id === corridor.id), [corridor.id, snapshot])
   const record = records.find((item) => item.route === activeRoute) ?? records[0]
   const nextStopIds = useMemo(() => new Set(record.arrivals.map((arrival) => arrival.bus.nextStopId)), [record.arrivals])
 
@@ -43,7 +44,7 @@ export function RoutesStopsView({
             {corridor.name}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
-            {corridor.description} Pick a route to see its stops in order, available buses and the next stop each bus is
+            {corridor.description} Pick a demo route to see its corridor stops, simulated buses and the next stop each bus is
             approaching.
           </p>
         </div>
@@ -90,7 +91,7 @@ export function RoutesStopsView({
                         {item.from} → {item.to}
                       </span>
                       <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                        {item.stops.length} stops · every ~{routeHeadway(item.route)} min
+                        {item.stops.length} stops · every ~{routeHeadway(snapshot, item.route)} min
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
@@ -140,7 +141,7 @@ export function RoutesStopsView({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-white/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                   <Clock className="size-3" aria-hidden />
-                  Every ~{routeHeadway(record.route)} min
+                  Every ~{routeHeadway(snapshot, record.route)} min
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-white/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                   <MapPin className="size-3" aria-hidden />

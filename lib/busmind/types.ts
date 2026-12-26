@@ -169,6 +169,7 @@ export interface Scenario {
 }
 
 export interface BusMindState {
+  corridors: Corridor[]
   view: ViewId
   corridorId: string
   disruptions: Disruption[]

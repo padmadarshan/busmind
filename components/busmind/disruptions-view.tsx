@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { corridorDisruptions } from '@/lib/busmind/analytics'
-import { getCorridor } from '@/lib/busmind/data'
+import { useNetwork } from '@/lib/busmind/network-context'
 import { useBusMind } from '@/lib/busmind/store'
 import type { Disruption, RiskLevel } from '@/lib/busmind/types'
 import { RISK_META, RISK_ORDER } from '@/lib/busmind/utils'
@@ -44,6 +44,7 @@ function sortIncidents(items: Disruption[], sortKey: SortKey) {
 }
 
 export function DisruptionsView() {
+  const { getCorridor } = useNetwork()
   const { state, dispatch } = useBusMind()
   const corridor = getCorridor(state.corridorId)
   const all = corridorDisruptions(state)
